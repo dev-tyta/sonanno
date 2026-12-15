@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import pytest
+
+from app.config import Settings
+
+GOOD_PROD = dict(
+    env="prod",
+    database_url="postgres://u:p@host:5432/db",
+    secret_key="k" * 8 + "Zq9" * 10,
+    allowed_origins="https://sonanno.pages.dev",
+    email_backend="resend",
+    resend_api_key="re_x",
+    email_from="Sonanno <login@example.com>",
+)
+
+
+def test_prod_settings_accept_a_proper_setup_and_name_the_postgres_driver():
+    s = Settings(**GOOD_PROD)
+    assert s.sqlalchemy_url == "postgresql+psycopg://u:p@host:5432/db"
+    assert s.origins == ["https://sonanno.pages.dev"]
+
+
+@pytest.mark.parametrize("change", [
+    {"secret_key": "short"},
+    {"secret_key": "change-me-" + "a" * 40},
+    {"email_backend": "console"},
+    {"database_url": "sqlite:///./x.db"},
+    {"allowed_origins": "*"},
+    {"allowed_origins": "http://sonanno.pages.dev"},
+    {"email_backend": "resend", "resend_api_key": ""},
+    {"ai_enabled": True},
+    {"session_delivery": "cookie", "allowed_origins": ""},
+])
+def test_prod_refuses_unsafe_settings(change):
+    with pytest.raises(ValueError):
+        Settings(**{**GOOD_PROD, **change})
+
+
+def test_the_default_is_prod_so_a_forgotten_variable_fails_closed():
+    with pytest.raises(ValueError):
+        Settings()
+
+
+def test_health_and_headers(env):
+    r = env.client.get("/healthz")
+    assert r.status_code == 200 and r.json() == {"ok": True}
+    assert r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["cache-control"] == "no-store"
+    assert r.headers["referrer-policy"] == "no-referrer"
+    assert r.headers["x-request-id"]
+
+
+def test_unknown_routes_use_the_common_error_shape(env):
+    r = env.client.get("/nope")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
+    r = env.client.get("/v1/auth/otp/request")
+    assert r.status_code == 405 and r.json()["error"]["code"] == "method_not_allowed"
+
+
+def test_cors_allows_the_site_and_nobody_else(env):
+    ok = env.client.options("/v1/letter", headers={"Origin": "https://site.example", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type"})
+    assert ok.status_code == 200 and ok.headers["access-control-allow-origin"] == "https://site.example"
+    no = env.client.options("/v1/letter", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    assert "access-control-allow-origin" not in no.headers
+
+
+def test_prod_hides_the_api_docs(make_env):
+    from app.main import create_app
+
+    assert make_env().client.get("/docs").status_code == 200  # visible outside prod
+    prod = create_app(Settings(**GOOD_PROD))  # building the app does not connect to the database
+    assert prod.docs_url is None and prod.openapi_url is None
+
+
+def test_the_client_address_comes_from_the_last_forwarded_hop_only_behind_a_proxy(make_env):
+    from starlette.requests import Request
+
+    from app.deps import client_ip
+
+    def make(settings, xff):
+        scope = {"type": "http", "headers": [(b"x-forwarded-for", xff.encode())] if xff else [], "client": ("10.0.0.1", 1234), "method": "GET", "path": "/", "query_string": b""}
+        return Request(scope)
+
+    direct = Settings(env="test", database_url="sqlite://", trust_proxy=False)
+    proxied = Settings(env="test", database_url="sqlite://", trust_proxy=True)
+    assert client_ip(make(direct, "1.2.3.4, 5.6.7.8"), direct) == "10.0.0.1"
+    assert client_ip(make(proxied, "1.2.3.4, 5.6.7.8"), proxied) == "5.6.7.8"  # a spoofed first entry is ignored
+    assert client_ip(make(proxied, ""), proxied) == "10.0.0.1"
