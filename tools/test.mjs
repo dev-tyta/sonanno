@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
 globalThis.window = globalThis;
-for (const f of ['analyze', 'samples', 'looks', 'sound', 'store', 'extras', 'assets.generated', 'exportpage']) require('../app/js/' + f + '.js');
+for (const f of ['analyze', 'samples', 'looks', 'sound', 'qr', 'store', 'extras', 'assets.generated', 'exportpage']) require('../app/js/' + f + '.js');
 const S = globalThis.Sonanno;
 let n = 0; const jobs = [];
 // sync and async checks both count; a failure rejects the final await and the process exits non-zero
@@ -168,6 +168,45 @@ ok('the Log cover turns a name with accents and dotted letters into a clean path
   assert.equal(S.slug('Ada'), 'ada');
   assert.equal(S.slug('ẸỌṢ!!'), 'eos');
   assert.equal(S.slug('%%%'), 'you');
+});
+
+ok('QR codes: a real grid with finder patterns, and nothing for empty, long or unusable links', () => {
+  const q = S.qr.encode('https://dev-tyta.github.io/sonanno/2026-in-review/');
+  assert.ok(q && q.n >= 21 && q.n <= 57 && (q.n - 21) % 4 === 0, 'size ' + (q && q.n));
+  assert.equal(q.rows.length, q.n);
+  assert.ok(q.rows.every(r => r.length === q.n && /^[01]+$/.test(r)));
+  const finder = (r0, c0) => [0, 6].every(d => [...Array(7).keys()].every(i => q.rows[r0 + d][c0 + i] === '1' && q.rows[r0 + i][c0 + d] === '1'));
+  assert.ok(finder(0, 0) && finder(0, q.n - 7) && finder(q.n - 7, 0), 'three finder squares');
+  assert.equal(S.qr.encode(''), null);
+  assert.equal(S.qr.encode('https://example.com/' + 'a'.repeat(S.qr.MAX)), null);
+  assert.deepEqual(S.qr.encode('https://example.com/a'), S.qr.encode('https://example.com/a'));
+});
+
+ok('the QR follows the link and the switch, and is only drawn for a safe link', () => {
+  const base = { text: S.SAMPLES[0].text, name: 'Ada', sample: 'blog', mood: 'driven' };
+  const on = S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'https://example.com/2026', qr: true }));
+  assert.ok(on.link && on.link.qr && on.link.qr.n >= 21);
+  const off = S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'https://example.com/2026', qr: false }));
+  assert.ok(off.link && !off.link.qr);
+  const bad = S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'javascript:alert(1)', qr: true }));
+  assert.ok(!bad.link || !bad.link.qr);
+  assert.match(S.qrSvg(on.link.qr), /^<svg[^>]*viewBox/);
+});
+
+ok('every page that draws a link loads the QR encoder before store.js', async () => {
+  const fs = await import('node:fs');
+  for (const page of ['make', 'studio', 'export']) {
+    const meta = JSON.parse(fs.readFileSync(new URL('../src/pages/' + page + '.html', import.meta.url), 'utf8').match(/^<!--(\{[\s\S]*?\})-->/)[1]);
+    const v = meta.scripts.indexOf('app/js/vendor/qrcode.js'), q = meta.scripts.indexOf('app/js/qr.js'), st = meta.scripts.indexOf('app/js/store.js');
+    assert.ok(v >= 0 && v < q && q < st, page + ': vendor/qrcode.js, then qr.js, then store.js');
+  }
+});
+
+ok('the exported page carries the QR twice and keeps it off when the switch is off', () => {
+  const base = { text: S.SAMPLES[0].text, name: 'Ada', sample: 'blog', mood: 'driven' };
+  const mk = qr => S.exportPage.build(S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'https://example.com/2026', qr })), { look: 'album', music: false, credit: true, noindex: true, siteName: 'x', siteUrl: '', backLabel: '', filename: 'a.html', year: 2026 });
+  assert.equal((mk(true).match(/class="pg-qr"/g) || []).length, 2);
+  assert.equal((mk(false).match(/class="pg-qr"/g) || []).length, 0);
 });
 
 await Promise.all(jobs);

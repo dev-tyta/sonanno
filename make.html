@@ -86,6 +86,7 @@
       <div class="field field--full"><label for="f-link">Link to your full year in review <span class="hint">(optional)</span></label>
         <input id="f-link" type="url" inputmode="url" autocomplete="off" placeholder="https://yoursite.com/2026-in-review" aria-describedby="f-link-hint">
         <span class="hint" id="f-link-hint">Where people can read the original. It shows as a button under the letter, on your exported page and on the video card.</span>
+        <label class="qrcheck" for="f-qr"><input type="checkbox" id="f-qr" checked> Add a QR code for it, so people can scan it from a picture or a video</label>
         <p class="field__error" id="f-link-err" hidden>Use a web address that starts with http or https, or a domain like example.com/2026.</p></div>
 
       
@@ -150,6 +151,8 @@
 <script src="app/js/looks.js"></script>
 <script src="app/js/sound.js"></script>
 <script src="app/js/extras.js"></script>
+<script src="app/js/vendor/qrcode.js"></script>
+<script src="app/js/qr.js"></script>
 <script src="app/js/store.js"></script>
 <script src="app/js/video.js"></script>
 <script src="app/js/pages/make-page.js"></script>

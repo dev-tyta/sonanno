@@ -24,7 +24,7 @@
   function fill() {
     var e = ex();
     $('x-site').value = e.siteName === 'My portfolio' ? '' : (e.siteName || ''); $('x-back').value = e.backLabel || ''; $('x-url').value = e.siteUrl || '';
-    $('x-file').value = e.filename || ''; $('x-link').value = st.link || '';
+    $('x-file').value = e.filename || ''; $('x-link').value = st.link || ''; $('x-qr').checked = st.qr !== false;
     $('x-music').checked = e.music !== false; $('x-credit').checked = e.credit !== false; $('x-noindex').checked = !!e.noindex;
     $('p-card').innerHTML = '';
     mark();
@@ -42,6 +42,7 @@
     $('x-url-err').hidden = !bad; $('x-url').setAttribute('aria-invalid', String(bad));
     st = S.store.save({ exp: { siteUrl: v } }); refresh(400);
   });
+  $('x-qr').addEventListener('change', function () { st = S.store.save({ qr: $('x-qr').checked }); refresh(200); });
   $('x-link').addEventListener('input', function () {
     var v = $('x-link').value, n = S.store.normalizeLink(v), bad = !!(n && n.error);
     $('x-link-err').hidden = !bad; $('x-link').setAttribute('aria-invalid', String(bad));
@@ -66,7 +67,7 @@
     st = S.store.load();
     var m = S.store.model(st);
     isSample = !!m.needsMore;
-    if (isSample) { m = S.analyze(SAMPLE.text, { name: SAMPLE.name, year: st.year, mood: SAMPLE.mood }); var lk = S.store.normalizeLink(st.link); if (lk && !lk.error) m.link = lk;  if (S.extras && st.extras) S.extras.apply(m, st.extras); }
+    if (isSample) { m = S.analyze(SAMPLE.text, { name: SAMPLE.name, year: st.year, mood: SAMPLE.mood }); var lk = S.store.linkModel(st); if (lk && !lk.error) m.link = lk;  if (S.extras && st.extras) S.extras.apply(m, st.extras); }
     model = m;
     $('x-sample').hidden = !isSample;
     var o = opts();

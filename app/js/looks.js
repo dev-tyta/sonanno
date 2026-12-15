@@ -21,7 +21,7 @@
       like: 'The story-card recap that people share every December.',
       fonts: 'family=Bricolage+Grotesque:wght@500..800&family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400',
       swatch: ['#1f2de6', '#c8ff3d', '#0b0c0e'],
-      cv: { bgs: ['#1f2de6', '#c8ff3d', '#0b0c0e'], fgs: ['#ffffff', '#0b0c0e', '#f2f3f5'], accents: ['#c8ff3d', '#0b0c0e', '#c8ff3d'], muted: ['rgba(255,255,255,.82)', 'rgba(11,12,14,.78)', '#a9adb8'], display: '800 {s}px "Bricolage Grotesque", "Noto Sans", system-ui, sans-serif', body: '500 {s}px "Instrument Sans", "Noto Sans", system-ui, sans-serif', serif: 'italic 400 {s}px Newsreader, "Noto Serif", Georgia, serif' }
+      cv: { bgs: ['#1f2de6', '#c8ff3d', '#0b0c0e'], fgs: ['#ffffff', '#0b0c0e', '#f2f3f5'], accents: ['#c8ff3d', '#0b0c0e', '#c8ff3d'], muted: ['rgba(255,255,255,.82)', 'rgba(11,12,14,.78)', '#a9adb8'], display: '800 {s}px "Bricolage Grotesque", "Noto Sans", system-ui, sans-serif', body: '500 {s}px "Instrument Sans", "Noto Sans", system-ui, sans-serif', serif: 'italic 400 {s}px Newsreader, "Noto Serif", Georgia, serif', letter: '400 {s}px Newsreader, "Noto Serif", Georgia, serif' }
     },
     album: {
       name: 'Album', short: 'Your year as a record: tracks, a sleeve and liner notes.',
@@ -63,6 +63,20 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  /* a QR grid ({n, rows}) as an inline svg: black modules on a white tile with the 4-module quiet zone, so any look can carry it */
+  function qrSvg(qr) {
+    var n = qr.n, d = '', r, c, start;
+    for (r = 0; r < n; r++) {
+      c = 0;
+      while (c < n) {
+        if (qr.rows[r].charAt(c) !== '1') { c++; continue; }
+        start = c; while (c < n && qr.rows[r].charAt(c) === '1') c++;
+        d += 'M' + (start + 4) + ' ' + (r + 4) + 'h' + (c - start) + 'v1h-' + (c - start) + 'z';
+      }
+    }
+    var t = n + 8;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + t + ' ' + t + '" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect width="' + t + '" height="' + t + '" fill="#fff"/><path fill="#000" d="' + d + '"/></svg>';
+  }
   function tinyHash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   /* a file-path style name for the Log look: accents and dots under letters are dropped, so Ọlájídé becomes olajide, not -l-j-d- */
@@ -189,7 +203,7 @@
             var safe = esc(p).replace(/\n/g, '<br>');
             return '<p style="--p:' + i + '"' + (i === 0 ? ' class="sl-salute"' : '') + '>' + safe + '</p>';
           }).join('') + '</div>' +
-          (item.link ? '<a class="sl-link" href="' + esc(item.link.url) + '" target="_blank" rel="noopener noreferrer"><span>Read the full version</span><small>' + esc(item.link.host) + '</small></a>' : '');
+          (item.link ? '<div class="sl-linkrow' + (item.link.qr ? ' has-qr' : '') + '">' + (item.link.qr ? '<div class="sl-qr" role="img" aria-label="QR code that opens the full year in review">' + qrSvg(item.link.qr) + '</div>' : '') + '<a class="sl-link" href="' + esc(item.link.url) + '" target="_blank" rel="noopener noreferrer"><span>Read the full version</span><small>' + esc(item.link.host) + '</small></a></div>' : '');
         break;
     }
     if (look === 'log') {
@@ -350,6 +364,6 @@
 
   S.LOOKS = LOOKS; S.LOOK_ORDER = ORDER; S.MOODS = MOODS;
   S.buildSlides = buildSlides; S.mountDeck = mountDeck; S.stillHTML = stillHTML; S.fitStills = fitStills;
-  S.deckContent = content; S.tinyHash = tinyHash; S.intensityFor = intensityFor; S.fontsUrl = fontsUrl; S.textOf = textOf; S.esc = esc; S.slug = slug;
+  S.deckContent = content; S.tinyHash = tinyHash; S.intensityFor = intensityFor; S.fontsUrl = fontsUrl; S.textOf = textOf; S.esc = esc; S.slug = slug; S.qrSvg = qrSvg;
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

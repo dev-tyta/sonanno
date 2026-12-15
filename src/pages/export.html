@@ -1,4 +1,4 @@
-<!--{"title": "Export: put your year in review on your own site | Sonanno", "desc": "Export your year in review as one self-contained page for your portfolio, a video with the generated soundtrack, or a picture card. Steps for GitHub Pages included.", "nav": "export.html", "looks": true, "scripts": ["app/js/analyze.js", "app/js/samples.js", "app/js/looks.js", "app/js/sound.js", "app/js/extras.js", "app/js/store.js", "app/js/video.js", "app/js/assets.generated.js", "app/js/exportpage.js", "app/js/pages/export-page.js"]}-->
+<!--{"title": "Export: put your year in review on your own site | Sonanno", "desc": "Export your year in review as one self-contained page for your portfolio, a video with the generated soundtrack, or a picture card. Steps for GitHub Pages included.", "nav": "export.html", "looks": true, "scripts": ["app/js/analyze.js", "app/js/samples.js", "app/js/looks.js", "app/js/sound.js", "app/js/extras.js", "app/js/vendor/qrcode.js", "app/js/qr.js", "app/js/store.js", "app/js/video.js", "app/js/assets.generated.js", "app/js/exportpage.js", "app/js/pages/export-page.js"]}-->
 <div class="wrap">
   <div class="ap-head">
     <h1>Export your review to your own site</h1>
@@ -18,6 +18,7 @@
             <p class="field__error" id="x-url-err" hidden>Use a web address that starts with http or https.</p></div>
           <div class="field"><label for="x-file">File name</label><input id="x-file" type="text" autocomplete="off" placeholder="year-in-review-2026.html"></div>
           <div class="field"><label for="x-link">Link to your full version <span class="hint">(optional)</span></label><input id="x-link" type="url" inputmode="url" autocomplete="off" placeholder="https://yoursite.com/2026-in-review">
+            <label class="qrcheck" for="x-qr"><input type="checkbox" id="x-qr" checked> Add a QR code for it</label>
             <p class="field__error" id="x-link-err" hidden>Use a web address that starts with http or https.</p></div>
         </div>
         <div class="fgroup"><span class="label" id="x-look-l">Look</span><div class="chips" role="group" aria-labelledby="x-look-l" id="x-looks"></div></div>

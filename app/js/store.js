@@ -8,7 +8,7 @@
   var mem = null;
 
   var DEFAULTS = {
-    tab: 'paste', text: '', name: '', link: '', year: new Date().getFullYear(), mood: '', look: 'loud', sample: '',
+    tab: 'paste', text: '', name: '', link: '', qr: true, year: new Date().getFullYear(), mood: '', look: 'loud', sample: '',
     details: { wins: '', hard: '', biggestMonth: '', number: '', person: '', ahead: '' },
     letterEdit: null,
     extras: null,
@@ -55,6 +55,14 @@
     return { url: u.href, host: u.hostname.replace(/^www\./, '') };
   }
 
+  /* the link for a saved state: {url, host} plus the QR grid unless the person turned it off. null for none or a bad one */
+  function linkModel(st) {
+    var lk = normalizeLink(st && st.link);
+    if (!lk || lk.error) return lk;
+    if (st.qr !== false && S.qr) { var q = S.qr.encode(lk.url); if (q) lk.qr = q; }
+    return lk;
+  }
+
   /* the model for the state, with any letter edits applied */
   function model(st) {
     st = st || load();
@@ -70,7 +78,7 @@
       m = S.analyze(st.text || '', opts);
       if (!m.needsMore && !m.letter && S.refresh) m = S.refresh(m);
     }
-    var lk = normalizeLink(st.link);
+    var lk = linkModel(st);
     if (lk && !lk.error) m.link = lk;
     if (lk && lk.error) m.linkError = true;
     if (S.extras && st.extras && !m.needsMore) S.extras.apply(m, st.extras);
@@ -102,7 +110,7 @@
   }
   function qs(name) { try { return new URLSearchParams(location.search).get(name); } catch (e) { return null; } }
 
-  S.store = { load: load, save: save, reset: reset, model: model, normalizeLink: normalizeLink, DEFAULTS: DEFAULTS };
+  S.store = { load: load, save: save, reset: reset, model: model, normalizeLink: normalizeLink, linkModel: linkModel, DEFAULTS: DEFAULTS };
   S.util = { slug: slug, download: download, copy: copy, toast: toast, qs: qs };
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

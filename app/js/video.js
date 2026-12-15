@@ -56,7 +56,7 @@
     if (look === 'letter') { p.bar = '#b9c7bd'; p.line = '#c9a24b'; }
     return p;
   }
-  function cvFont(look, kind, size) { var cv = S.LOOKS[look].cv; return font(cv[kind] || cv.body, size); }
+  function cvFont(look, kind, size) { var cv = S.LOOKS[look].cv; return font(cv[kind] || (kind === 'letter' && cv.serif) || cv.body, size); }
 
   function title(ctx, look, p, text, y, size, opts) {
     opts = opts || {};
@@ -78,9 +78,9 @@
   }
   function monoFont(look, size) { var cv = S.LOOKS[look].cv; return font(cv.mono || cv.body, size); }
 
-  function drawers(ctx, look, m, it, p, t, idx, total) {
+  function drawers(ctx, look, m, it, p, t, idx, total, settled) {
     var mood = S.MOODS[m.mood] || S.MOODS.hopeful;
-    var a = ease(t * 3.2); // quick fade-in at the start of each slide
+    var a = settled ? 1 : ease(t * 3.2); // quick fade-in at the start of each slide; a picture card is drawn already settled
     ctx.globalAlpha = a;
     var cv = S.LOOKS[look].cv;
     switch (it.type) {
@@ -223,22 +223,34 @@
         title(ctx, look, p, tt, 108, look === 'log' ? 20 : 24, { maxLines: 2 });
         // the letter rolls up like credits
         var lt = it._layout;
-        var viewTop = 170, viewH = 640 - viewTop - 20 - (m.link ? 58 : 0);
+        var qrOn = !!(m.link && m.link.qr), QRS = 92;
+        var viewTop = 170, viewH = 640 - viewTop - 20 - (m.link ? (qrOn ? QRS + 12 : 58) : 0);
         ctx.save(); ctx.beginPath(); ctx.rect(0, viewTop, 360, viewH); ctx.clip();
         var travel = Math.max(0, lt.height - viewH + 10);
         var off = travel * Math.max(0, Math.min(1, (t - 0.08) / 0.86));
-        ctx.font = cvFont(look, 'serif', lt.size); ctx.fillStyle = p.fg; ctx.textAlign = 'left';
+        ctx.font = cvFont(look, 'letter', lt.size); ctx.fillStyle = p.fg; ctx.textAlign = 'left';
         lt.lines.forEach(function (ln) { var yy2 = viewTop + 18 + ln.y - off; if (yy2 > viewTop - 24 && yy2 < 640) { ctx.fillStyle = ln.salute ? (look === 'log' ? p.accent : p.fg) : p.fg; ctx.fillText(ln.t, PAD, yy2); } });
         ctx.restore();
         if (m.link) {
-          var ly = 640 - 20 - 46;
+          var ph = qrOn ? QRS : 46, ly = 640 - 20 - ph, px = qrOn ? PAD + QRS + 10 : PAD, pw = qrOn ? 312 - QRS - 10 : 312;
+          if (qrOn) drawQr(ctx, m.link.qr, PAD, ly, QRS);
           ctx.fillStyle = look === 'receipt' || look === 'log' ? 'rgba(0,0,0,0)' : (look === 'loud' ? '#c8ff3d' : look === 'album' ? '#14110f' : look === 'letter' ? '#14301f' : p.accent);
-          roundRect(ctx, PAD, ly, 312, 46, look === 'log' ? 6 : look === 'receipt' ? 0 : 23); ctx.fill();
+          roundRect(ctx, px, ly, pw, ph, qrOn ? (look === 'log' ? 6 : look === 'receipt' ? 0 : 16) : (look === 'log' ? 6 : look === 'receipt' ? 0 : 23)); ctx.fill();
           if (look === 'receipt' || look === 'log') { ctx.strokeStyle = look === 'log' ? p.accent : p.fg; ctx.lineWidth = look === 'receipt' ? 2 : 1; if (look === 'receipt') ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]); }
           ctx.fillStyle = look === 'loud' ? '#0b0c0e' : look === 'album' ? '#f3e9dc' : look === 'letter' ? '#f1f4f1' : look === 'log' ? p.accent : look === 'receipt' ? p.fg : p.bg;
-          ctx.font = cvFont(look, 'body', 15); ctx.textAlign = 'left'; ctx.fillText('Read the full version', PAD + 16, ly + 28);
-          ctx.font = monoFont(look, 12); ctx.textAlign = 'right'; var hostTxt = m.link.host; while (ctx.measureText(hostTxt).width > 130 && hostTxt.length > 6) hostTxt = hostTxt.slice(0, -2); if (hostTxt !== m.link.host) hostTxt += '…';
-          ctx.fillText(hostTxt, 360 - PAD - 16, ly + 28);
+          ctx.font = cvFont(look, 'body', 15); ctx.textAlign = 'left';
+          var hostTxt = m.link.host, hostMax = qrOn ? pw - 28 : 130;
+          if (qrOn) {
+            ctx.fillText('Read the full version', px + 14, ly + ph / 2 - 4);
+            ctx.font = monoFont(look, 12); while (ctx.measureText(hostTxt).width > hostMax && hostTxt.length > 6) hostTxt = hostTxt.slice(0, -2);
+            if (hostTxt !== m.link.host) hostTxt += '…';
+            ctx.fillText(hostTxt, px + 14, ly + ph / 2 + 18);
+          } else {
+            ctx.fillText('Read the full version', PAD + 16, ly + 28);
+            ctx.font = monoFont(look, 12); ctx.textAlign = 'right'; while (ctx.measureText(hostTxt).width > hostMax && hostTxt.length > 6) hostTxt = hostTxt.slice(0, -2);
+            if (hostTxt !== m.link.host) hostTxt += '…';
+            ctx.fillText(hostTxt, 360 - PAD - 16, ly + 28);
+          }
         }
         break;
       }
@@ -266,7 +278,7 @@
   /* lay the letter out once */
   function layoutLetter(ctx, look, paras) {
     var size = look === 'log' || look === 'receipt' ? 13.5 : 16, lh = Math.round(size * 1.58);
-    ctx.font = cvFont(look, 'serif', size);
+    ctx.font = cvFont(look, 'letter', size);
     var lines = [], y = 0;
     paras.forEach(function (p, i) {
       wrap(ctx, String(p).replace(/\n/g, ' '), 312 - 6).forEach(function (t) { lines.push({ t: t, y: y, salute: i === 0 }); y += lh; });
@@ -310,6 +322,15 @@
     return s;
   }
 
+  /* a QR grid on a white rounded tile, with the 4-module quiet zone; each module is a whole pixel count when the canvas is scaled */
+  function drawQr(ctx, qr, x, y, size) {
+    var cell = size / (qr.n + 8), r, c;
+    ctx.save();
+    ctx.fillStyle = '#ffffff'; roundRect(ctx, x, y, size, size, 10); ctx.fill();
+    ctx.fillStyle = '#000000';
+    for (r = 0; r < qr.n; r++) for (c = 0; c < qr.n; c++) if (qr.rows[r].charAt(c) === '1') ctx.fillRect(x + (c + 4) * cell, y + (r + 4) * cell, cell + 0.4, cell + 0.4);
+    ctx.restore();
+  }
   function loadFonts(look, model) {
     var cv = S.LOOKS[look].cv, specs = [cv.display, cv.body, cv.serif, cv.mono].filter(Boolean);
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
@@ -337,7 +358,7 @@
       // draw the real slide (t = 1 so everything has settled; the letter starts at its top)
       var p = pal(look, s.idx, s.item.type);
       ctx.fillStyle = p.bg; ctx.fillRect(0, 0, 360, 640);
-      drawers(ctx, look, model, s.item, p, s.item.type === 'letter' ? 0.08 : 1, s.idx, n);
+      drawers(ctx, look, model, s.item, p, s.item.type === 'letter' ? 0.08 : 1, s.idx, n, true);
       return new Promise(function (res) { c.toBlob(res, 'image/png'); });
     });
   }

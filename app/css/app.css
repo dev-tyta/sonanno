@@ -164,3 +164,6 @@
 .prow .btn-row { margin: 0; }
 @media (max-width: 639px) { .prow { grid-template-columns: 1fr; } .ad-wrap { padding: var(--s-4); } }
 .ap-root .callout + .mk, .ap-root .callout + * { margin-top: var(--s-6); }
+
+.qrcheck { display: flex; align-items: flex-start; gap: var(--s-2); margin-top: var(--s-2); font-size: var(--t-small); color: var(--muted); line-height: 1.4; }
+.qrcheck input { margin-top: 3px; flex: none; }

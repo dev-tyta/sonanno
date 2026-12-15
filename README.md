@@ -87,6 +87,12 @@ Add-ons are stored with the rest of the saved work, and "Clear" removes them. Th
 
 The Make page has an optional "link to the full version". It accepts `http` and `https` addresses with a normal domain name and nothing else. It appears on the last card, in the exported page, in the written version, and on the video and PNG letter card. It opens in a new tab with `rel="noopener noreferrer"`.
 
+A QR code for the link is on by default, and there is a checkbox for it on Make, Studio and Export. It is made in the browser (`app/js/qr.js`, with the MIT-licensed `qrcode-generator` in `app/js/vendor/`) and drawn on the letter card, in the exported page next to the button, and in the written version, so a picture or a video can be scanned where a link cannot be clicked. Addresses longer than 220 characters get the button only, because the code would be too dense to scan reliably.
+
+## Backend
+
+The `backend/` folder is a Python API (FastAPI, Postgres) for emailed-code sign-in and an AI-written closing letter, deployed on Railway. The static site works without it, and does not call it yet. See `backend/README.md`.
+
 ## Layout
 
 ```

@@ -39,7 +39,7 @@
       '.pg-btn--main{background:' + th.accent + ';color:' + th.bg + ';border-color:' + th.accent + '}',
       '.pg-btn:focus-visible{outline:3px solid ' + th.accent + ';outline-offset:3px}',
       '.pg-note{text-align:center;color:' + th.muted + ';font-size:14px;margin:4px 0 0;min-height:21px}',
-      '.pg-full{text-align:center;margin:18px 0 0}.pg-btn--link{display:inline-flex;align-items:baseline;gap:10px;text-decoration:none}.pg-btn--link small{font:400 12px/1 ui-monospace,Menlo,monospace;color:' + th.muted + '}',
+      '.pg-full{text-align:center;margin:18px 0 0}.pg-qr{margin:16px auto 0;width:140px;text-align:center}.pg-qr__img{width:140px;height:140px;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.14)}.pg-qr__img svg{display:block;width:100%;height:100%}.pg-qr figcaption{font-size:12px;margin-top:8px;opacity:.78}.pg-read .pg-qr{margin:14px 0 0;text-align:left}.pg-btn--link{display:inline-flex;align-items:baseline;gap:10px;text-decoration:none}.pg-btn--link small{font:400 12px/1 ui-monospace,Menlo,monospace;color:' + th.muted + '}',
       '.pg-read{margin-top:56px;padding-top:28px;border-top:1px solid ' + th.line + '}',
       '.pg-read h2{font:700 24px/1.2 "Funnel Display",Fraunces,Manrope,Literata,system-ui,sans-serif;margin:0 0 14px}',
       '.pg-read h3{font:600 15px/1.3 inherit;margin:26px 0 8px;color:' + th.muted + '}',
@@ -52,9 +52,13 @@
     ].join('\n');
   }
 
+  /* the QR code with a caption, as a figure; empty when there is no code */
+  function qrFigure(link) {
+    return link && link.qr && S.qrSvg ? '<figure class="pg-qr"><div class="pg-qr__img" role="img" aria-label="QR code that opens the full year in review">' + S.qrSvg(link.qr) + '</div><figcaption>Scan to read the full year in review</figcaption></figure>' : '';
+  }
   function writtenVersion(m) {
     var h = '<h2>The written version</h2><p>' + esc(m.words ? 'Made from ' + m.words + ' words of writing.' : 'Made from a few details.') + '</p>';
-    if (m.link) h += '<p><a href="' + esc(m.link.url) + '" target="_blank" rel="noopener noreferrer">Read the full year in review on ' + esc(m.link.host) + ' ↗</a></p>';
+    if (m.link) h += '<p><a href="' + esc(m.link.url) + '" target="_blank" rel="noopener noreferrer">Read the full year in review on ' + esc(m.link.host) + ' ↗</a></p>' + qrFigure(m.link);
     function list(title, items) { return items && items.length ? '<h3>' + esc(title) + '</h3><ul>' + items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : ''; }
     if (m.headline) h += '<h3>The number that stands out</h3><p>' + esc(m.headline.value + (m.headline.unit ? ' ' + m.headline.unit : '')) + (m.headline.sentence ? ' — ' + esc(m.headline.sentence) : '') + '</p>';
     if (m.peakEvidence === 'mentioned' && m.peakMonth !== null && m.peakMonth !== undefined) h += '<h3>Busiest month</h3><p>' + esc(S.MONTHS ? S.MONTHS[m.peakMonth] : m.peakMonth) + '</p>';
@@ -128,7 +132,7 @@
       '<div class="pg-stage" id="stage"><noscript><p>This page needs JavaScript for the cards. The written version is below.</p></noscript></div>',
       '<div class="pg-controls"><button class="pg-btn" id="pg-prev" type="button">Back</button><button class="pg-btn pg-btn--main" id="pg-play" type="button" aria-pressed="false">' + (data.music ? 'Play with music' : 'Play through') + '</button><button class="pg-btn" id="pg-next" type="button">Next</button></div>',
       '<p class="pg-note" id="pg-note" role="status"></p>',
-      model.link ? '<p class="pg-full"><a class="pg-btn pg-btn--link" href="' + esc(model.link.url) + '" target="_blank" rel="noopener noreferrer">Read the full year in review ↗<small>' + esc(model.link.host) + '</small></a></p>' : '',
+      model.link ? '<div class="pg-full"><a class="pg-btn pg-btn--link" href="' + esc(model.link.url) + '" target="_blank" rel="noopener noreferrer">Read the full year in review ↗<small>' + esc(model.link.host) + '</small></a>' + qrFigure(model.link) + '</div>' : '',
       '<article class="pg-read" id="read">' + writtenVersion(model) + '</article>',
       '</main>',
       '<footer class="pg-foot">' + credit + '</footer>',

@@ -30,7 +30,7 @@
   if (!st.name && !qSample) { /* leave blank */ }
 
   function fillInputs() {
-    $('f-text').value = st.text || ''; $('f-link').value = st.link || ''; $('f-name').value = st.name || ''; $('f-year').value = st.year || new Date().getFullYear();
+    $('f-text').value = st.text || ''; $('f-link').value = st.link || ''; $('f-qr').checked = st.qr !== false; $('f-name').value = st.name || ''; $('f-year').value = st.year || new Date().getFullYear();
     sampleSel.value = st.sample || '';
     var d = st.details || {};
     $('d-wins').value = d.wins || ''; $('d-hard').value = d.hard || ''; monthSel.value = d.biggestMonth === undefined ? '' : String(d.biggestMonth);
@@ -63,6 +63,7 @@
   $('f-text').addEventListener('input', onText);
   $('f-name').addEventListener('input', function () { st = S.store.save({ name: $('f-name').value, letterEdit: null }); schedule(500); });
   $('f-year').addEventListener('input', function () { var y = parseInt($('f-year').value, 10); if (y > 1989 && y < 2101) { st = S.store.save({ year: y, letterEdit: null }); schedule(500); } });
+  $('f-qr').addEventListener('change', function () { st = S.store.save({ qr: $('f-qr').checked }); schedule(200, true); });
   $('f-link').addEventListener('input', function () {
     var v = $('f-link').value, n = S.store.normalizeLink(v), bad = !!(n && n.error);
     $('f-link-err').hidden = !bad; $('f-link').setAttribute('aria-invalid', String(bad));

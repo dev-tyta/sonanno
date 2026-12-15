@@ -64,6 +64,7 @@
             <p class="field__error" id="x-url-err" hidden>Use a web address that starts with http or https.</p></div>
           <div class="field"><label for="x-file">File name</label><input id="x-file" type="text" autocomplete="off" placeholder="year-in-review-2026.html"></div>
           <div class="field"><label for="x-link">Link to your full version <span class="hint">(optional)</span></label><input id="x-link" type="url" inputmode="url" autocomplete="off" placeholder="https://yoursite.com/2026-in-review">
+            <label class="qrcheck" for="x-qr"><input type="checkbox" id="x-qr" checked> Add a QR code for it</label>
             <p class="field__error" id="x-link-err" hidden>Use a web address that starts with http or https.</p></div>
         </div>
         <div class="fgroup"><span class="label" id="x-look-l">Look</span><div class="chips" role="group" aria-labelledby="x-look-l" id="x-looks"></div></div>
@@ -142,6 +143,8 @@
 <script src="app/js/looks.js"></script>
 <script src="app/js/sound.js"></script>
 <script src="app/js/extras.js"></script>
+<script src="app/js/vendor/qrcode.js"></script>
+<script src="app/js/qr.js"></script>
 <script src="app/js/store.js"></script>
 <script src="app/js/video.js"></script>
 <script src="app/js/assets.generated.js"></script>
