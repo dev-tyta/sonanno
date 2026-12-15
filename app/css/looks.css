@@ -1,0 +1,268 @@
+/* Sonanno looks.css
+   The deck (360 x 640 cards) and the six looks. Used by the site and inlined in exported pages.
+   Every look sets the same variables, then adds the few rules that make it different. */
+
+.deck-fit { position: relative; width: 100%; }
+.deck {
+  --bg: #1f2de6; --bg2: #1f2de6; --fg: #fff; --muted: rgba(255,255,255,.82); --accent: #c8ff3d; --accent2: #c8ff3d;
+  --bar: rgba(255,255,255,.28); --line: rgba(255,255,255,.22);
+  --fd: "Bricolage Grotesque", "Noto Sans", system-ui, sans-serif; --fb: "Instrument Sans", "Noto Sans", system-ui, sans-serif;
+  --fs: Newsreader, "Noto Serif", Georgia, serif; --fm: "DM Mono", "Noto Sans Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative; width: 360px; height: 640px; overflow: hidden; border-radius: 34px; background: var(--bg); color: var(--fg);
+  font-family: var(--fb); font-size: 16px; line-height: 1.4; transform-origin: 0 0; isolation: isolate;
+  box-shadow: 0 18px 44px rgba(11, 12, 14, .22); outline-offset: 4px; user-select: none; -webkit-user-select: none;
+}
+.deck *, .deck *::before, .deck *::after { box-sizing: border-box; }
+.deck-slides { position: absolute; inset: 0; }
+.slide {
+  position: absolute; inset: 0; padding: 38px 24px 24px; display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
+  opacity: 0; visibility: hidden; transform: var(--in, translateX(18px)); transition: opacity .5s var(--ease), transform .5s var(--ease), visibility 0s .5s;
+  overflow: hidden;
+}
+.slide.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.slide.is-past { transform: var(--out, translateX(-18px)); }
+.deck--still .slide { transition: none; }
+.deck-prog { position: absolute; z-index: 5; top: 14px; left: 18px; right: 18px; display: flex; gap: 4px; }
+.deck-prog i { position: relative; flex: 1; height: 3px; border-radius: 2px; background: var(--bar); overflow: hidden; }
+.deck-prog i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: 0 0; }
+.deck-prog i.is-done::after { transform: scaleX(1); }
+.deck-prog i.is-now::after { animation: deck-fill var(--dur, 5000ms) linear forwards; }
+@keyframes deck-fill { to { transform: scaleX(1); } }
+.deck-hit { position: absolute; z-index: 4; top: 36px; bottom: 36px; width: 34%; background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.deck-hit--prev { left: 0; } .deck-hit--next { right: 0; }
+.deck-hit[hidden] { display: none; }
+
+.sl-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 18px; margin-top: 10px; }
+.sl-kicker { font-family: var(--fm); font-size: 12px; font-weight: 500; letter-spacing: .02em; color: var(--accent); }
+.sl-title { margin: 12px 0 0; font-family: var(--fd); font-size: 32px; line-height: 1.06; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+.sl-title--cover { font-size: 56px; margin-top: 16px; }
+.sl-sub { margin: 14px 0 0; font-size: 17px; color: var(--muted); }
+.sl-cap { margin: 14px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+.sl-num { margin: 18px 0 0; font-family: var(--fd); font-size: 92px; line-height: .92; font-weight: 700; letter-spacing: -.04em; color: var(--accent); overflow-wrap: anywhere; }
+.sl-num small { font-size: .5em; letter-spacing: 0; margin-left: 2px; }
+.sl-unit { margin: 10px 0 0; font-family: var(--fd); font-size: 30px; line-height: 1.05; font-weight: 700; text-wrap: balance; }
+.sl-chart { display: flex; align-items: flex-end; gap: 6px; height: 190px; margin-top: 26px; }
+.sl-chart i { flex: 1; min-height: 6px; border-radius: 5px; background: var(--bar); }
+.sl-chart i.is-peak { background: var(--accent); }
+.sl-axis { display: flex; gap: 6px; margin-top: 8px; }
+.sl-axis span { flex: 1; text-align: center; font-family: var(--fm); font-size: 11px; color: var(--muted); }
+.sl-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; counter-reset: li; }
+.sl-list li { counter-increment: li; display: grid; grid-template-columns: 30px 1fr; gap: 8px; font-size: 16px; line-height: 1.4; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sl-list li::before { content: counter(li); font-family: var(--fm); font-size: 13px; color: var(--accent); padding-top: 3px; }
+.sl-quote { margin: 22px 0 0; font-family: var(--fs); font-size: 25px; line-height: 1.28; font-style: italic; text-wrap: balance; }
+.sl-quote p { margin: 0; }
+.sl-eq { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-top: 26px; }
+.sl-eq i { flex: 1; border-radius: 4px; background: var(--accent); height: var(--h, 50%); transform-origin: bottom; }
+.deck.is-playing .sl-eq i { animation: sl-eq 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.17s); }
+@keyframes sl-eq { 0%, 100% { transform: scaleY(.42); } 50% { transform: scaleY(1); } }
+.sl-track { margin: auto 0 0; padding: 10px 16px; border-radius: 999px; background: var(--line); font-family: var(--fm); font-size: 13px; text-align: center; }
+.sl-letter { flex: 1; min-height: 0; overflow-y: auto; margin-top: 14px; padding-right: 6px; font-family: var(--fs); font-size: 16px; line-height: 1.58; scrollbar-width: thin; user-select: text; -webkit-user-select: text; }
+.sl-letter p { margin: 0 0 12px; }
+.sl-letter.has-more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 46px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 46px), transparent); }
+.s-quote .sl-quote { margin: auto 0; padding: 0 0 56px; }
+.sl-salute { font-style: italic; }
+.sl-title--letter { font-size: 26px; }
+.sl-deco { margin-top: auto; }
+
+/* ---- Loud: story cards in three loud colours -------------------------------------------------- */
+.deck[data-look="loud"] { --in: translateY(40px); --out: translateY(-20px); }
+.deck[data-look="album"] { --in: scale(.965); --out: scale(1.03); }
+.deck[data-look="letter"] { --in: translateY(10px); --out: translateY(-6px); }
+.deck[data-look="log"] { --in: none; --out: none; }
+.deck[data-look="log"] .slide, .deck[data-look="log"] .slide.is-on { transition: none; }
+.deck[data-look="receipt"] { --in: translateY(34px); --out: translateY(-20px); }
+.deck[data-look="loud"] .slide:nth-child(3n+2) { --bg: #c8ff3d; --fg: #0b0c0e; --accent: #0b0c0e; --muted: rgba(11,12,14,.78); --bar: rgba(11,12,14,.28); --line: rgba(11,12,14,.2); }
+.deck[data-look="loud"] .slide:nth-child(3n) { --bg: #0b0c0e; --fg: #f2f3f5; --accent: #c8ff3d; --muted: #a9adb8; --bar: rgba(255,255,255,.24); --line: rgba(255,255,255,.2); }
+.deck[data-look="loud"] .sl-burst { height: 170px; border-radius: 50% 50% 50% 0; background: radial-gradient(circle at 30% 30%, #c8ff3d 0 34%, transparent 35%), radial-gradient(circle at 74% 62%, #0b0c0e 0 22%, transparent 23%); opacity: .95; }
+.deck[data-look="loud"] .sl-title--cover { font-size: 112px; letter-spacing: -.05em; color: var(--accent); margin-top: 6px; }
+.deck[data-look="loud"] .sl-chart i { border-radius: 8px; }
+
+/* ---- Album: a record sleeve ------------------------------------------------------------------- */
+.deck[data-look="album"] { --bg: #14110f; --bg2: #1d1814; --fg: #f3e9dc; --muted: #d9cdbd; --accent: #ff6a3d; --accent2: #ff9a78; --bar: #3a322b; --line: #3a322b;
+  --fd: Fraunces, "Noto Serif", Georgia, serif; --fb: "Instrument Sans", "Noto Sans", system-ui, sans-serif; --fs: Fraunces, "Noto Serif", Georgia, serif; --fm: "DM Mono", "Noto Sans Mono", ui-monospace, monospace; }
+.deck[data-look="album"] .slide:nth-child(even) { --bg: #1d1814; }
+.deck[data-look="album"] .sl-disc { align-self: center; width: 236px; height: 236px; margin: 20px 0 0; border-radius: 50%; position: relative;
+  background: conic-gradient(from 20deg, transparent 0 70deg, rgba(255, 255, 255, .09) 90deg, transparent 112deg 250deg, rgba(255, 255, 255, .06) 270deg, transparent 292deg), radial-gradient(circle, #14110f 0 4px, #ff6a3d 4px 46px, #0b0908 46px 50px, #2b2520 50px 62px, #0b0908 62px 66px, #2b2520 66px 80px, #0b0908 80px 84px, #2b2520 84px 98px, #0b0908 98px 118px); box-shadow: 0 0 0 2px #4a4037; }
+.deck[data-look="album"] .sl-title--cover { font-size: 64px; margin-top: 22px; letter-spacing: -.02em; }
+.deck[data-look="album"] .sl-list li { grid-template-columns: 34px 1fr; }
+.deck[data-look="album"] .sl-list li::before { content: counter(li, decimal-leading-zero); }
+.deck[data-look="album"] .slide.s-letter { --bg: #f2f0ea; --fg: #14110f; --muted: #4b4640; --accent: #b4421c; --line: #14110f; }
+.deck[data-look="album"] .s-letter .sl-title { border-top: 2px solid var(--fg); padding-top: 12px; }
+.deck[data-look="album"] .s-letter .sl-letter { font-weight: 500; color: #2a2520; }
+
+/* ---- Waveform: the year as sound -------------------------------------------------------------- */
+.deck[data-look="waveform"] { --bg: #0a1020; --bg2: #0f1830; --fg: #e8eef8; --muted: #b7c3da; --accent: #5ce1e6; --accent2: #ffb547; --bar: #5ce1e6; --line: #2a3756;
+  --fd: Manrope, "Noto Sans", system-ui, sans-serif; --fb: Manrope, "Noto Sans", system-ui, sans-serif; --fs: Newsreader, "Noto Serif", Georgia, serif; --fm: "DM Mono", "Noto Sans Mono", ui-monospace, monospace; }
+.deck[data-look="waveform"] .slide:nth-child(even) { --bg: #0f1830; }
+.deck[data-look="waveform"] .sl-title { font-weight: 800; letter-spacing: -.02em; }
+.deck[data-look="waveform"] .sl-wave { display: flex; align-items: center; gap: 7px; height: 170px; margin: 26px 0 0; }
+.deck[data-look="waveform"] .sl-wave i { flex: 1; border-radius: 6px; background: #5ce1e6; }
+.deck[data-look="waveform"] .sl-wave i.is-peak, .deck[data-look="waveform"] .sl-chart i.is-peak { background: #ffb547; }
+.deck[data-look="waveform"] .sl-chart i { background: #5ce1e6; border-radius: 6px; }
+.deck[data-look="waveform"] .sl-num, .deck[data-look="waveform"] .sl-eq i { color: #5ce1e6; }
+.deck[data-look="waveform"] .sl-title--cover { font-size: 40px; }
+.deck[data-look="waveform"] .s-quote .sl-quote { font-family: var(--fs); }
+
+/* ---- Letter: quiet, typeset ------------------------------------------------------------------- */
+.deck[data-look="letter"] { --bg: #f1f4f1; --bg2: #e8ede9; --fg: #14301f; --muted: #3d6b54; --accent: #14301f; --accent2: #c9a24b; --bar: #c5d0c8; --line: #c9a24b;
+  --fd: "Instrument Serif", "Noto Serif", Georgia, serif; --fb: "Instrument Sans", "Noto Sans", system-ui, sans-serif; --fs: Literata, "Noto Serif", Georgia, serif; --fm: "Instrument Sans", "Noto Sans", system-ui, sans-serif; box-shadow: 0 18px 44px rgba(20, 48, 31, .16); }
+.deck[data-look="letter"] .slide:nth-child(even) { --bg: #e8ede9; }
+.deck[data-look="letter"] .sl-kicker { font-weight: 700; color: #3d6b54; }
+.deck[data-look="letter"] .sl-title { font-weight: 400; font-size: 36px; line-height: 1.04; letter-spacing: -.005em; }
+.deck[data-look="letter"] .sl-title--cover { font-size: 54px; line-height: .98; margin-top: 70px; }
+.deck[data-look="letter"] .sl-rule { width: 56px; height: 3px; background: #c9a24b; margin: 0 0 22px; order: 0; position: absolute; top: 104px; left: 24px; }
+.deck[data-look="letter"] .sl-num { color: #14301f; font-weight: 400; font-size: 112px; letter-spacing: -.02em; }
+.deck[data-look="letter"] .sl-unit { font-weight: 400; font-size: 34px; }
+.deck[data-look="letter"] .sl-rows b { font-weight: 400; font-size: 22px; }
+.deck[data-look="letter"] .sl-chart i { background: #b9c7bd; }
+.deck[data-look="letter"] .sl-chart i.is-peak { background: #c9a24b; }
+.deck[data-look="letter"] .sl-list li::before { content: "—"; color: #c9a24b; font-size: 16px; padding-top: 0; }
+.deck[data-look="letter"] .sl-eq i { background: #c9a24b; }
+.deck[data-look="letter"] .s-letter .sl-letter { font-size: 17px; line-height: 1.62; }
+.deck[data-look="letter"] .sl-track { background: #d9dfda; }
+
+/* ---- Log: a terminal printout ----------------------------------------------------------------- */
+.deck[data-look="log"] { --bg: #0e1116; --bg2: #12161d; --fg: #d7dde5; --muted: #8b95a3; --accent: #7ce38b; --accent2: #ffb547; --bar: #2a3340; --line: #232b36;
+  --fd: "JetBrains Mono", "Noto Sans Mono", ui-monospace, monospace; --fb: "JetBrains Mono", "Noto Sans Mono", ui-monospace, monospace; --fs: "JetBrains Mono", "Noto Sans Mono", ui-monospace, monospace; --fm: "JetBrains Mono", "Noto Sans Mono", ui-monospace, monospace; border-radius: 18px; }
+.deck[data-look="log"] .slide:nth-child(even) { --bg: #12161d; }
+.deck[data-look="log"] .sl-title { font-size: 22px; font-weight: 700; letter-spacing: 0; line-height: 1.25; }
+.deck[data-look="log"] .sl-title::before { content: "$ "; color: #7ce38b; }
+.deck[data-look="log"] .sl-title--cover { font-size: 24px; margin-top: 30px; word-break: break-all; }
+.deck[data-look="log"] .sl-title--cover::before { content: ""; }
+.deck[data-look="log"] .sl-sub, .deck[data-look="log"] .sl-cap { font-size: 13px; }
+.deck[data-look="log"] .sl-num { font-size: 72px; letter-spacing: -.06em; }
+.deck[data-look="log"] .sl-unit { font-size: 20px; }
+.deck[data-look="log"] .sl-unit::before { content: "> "; color: #7ce38b; }
+.deck[data-look="log"] .sl-chart { gap: 3px; } .deck[data-look="log"] .sl-chart i { border-radius: 0; background: #2a3340; }
+.deck[data-look="log"] .sl-chart i.is-peak { background: #7ce38b; }
+.deck[data-look="log"] .sl-list li { font-size: 14px; grid-template-columns: 22px 1fr; border-bottom: 0; padding-bottom: 0; }
+.deck[data-look="log"] .sl-list li::before { content: "+"; color: #7ce38b; font-size: 14px; }
+.deck[data-look="log"] .sl-list--hard li::before { content: "!"; color: #ffb547; }
+.deck[data-look="log"] .sl-quote { font-size: 18px; font-style: normal; } .deck[data-look="log"] .sl-quote p::before { content: "# "; color: #8b95a3; }
+.deck[data-look="log"] .sl-eq i { border-radius: 0; background: #7ce38b; }
+.deck[data-look="log"] .sl-letter { font-size: 13.5px; line-height: 1.6; }
+.deck[data-look="log"] .sl-salute { font-style: normal; color: #7ce38b; }
+
+/* ---- Receipt: line items and a total ---------------------------------------------------------- */
+.deck[data-look="receipt"] { --bg: #f6f3ea; --bg2: #efebdf; --fg: #1b1a17; --muted: #6b665b; --accent: #e4572e; --accent2: #e4572e; --bar: #cfc9b8; --line: #1b1a17;
+  --fd: "IBM Plex Mono", "Noto Sans Mono", ui-monospace, monospace; --fb: "IBM Plex Mono", "Noto Sans Mono", ui-monospace, monospace; --fs: "IBM Plex Mono", "Noto Sans Mono", ui-monospace, monospace; --fm: "IBM Plex Mono", "Noto Sans Mono", ui-monospace, monospace; border-radius: 6px; }
+.deck[data-look="receipt"] .slide { text-align: left; }
+.deck[data-look="receipt"] .slide:nth-child(even) { --bg: #efebdf; }
+.deck[data-look="receipt"] .sl-title { font-size: 22px; text-transform: uppercase; letter-spacing: .02em; text-align: center; border-bottom: 2px dashed #1b1a17; padding-bottom: 12px; margin-top: 16px; }
+.deck[data-look="receipt"] .sl-title--cover { font-size: 38px; margin-top: 40px; border-bottom: 2px dashed #1b1a17; }
+.deck[data-look="receipt"] .sl-kicker { color: #1b1a17; font-weight: 500; text-transform: uppercase; }
+.deck[data-look="receipt"] .sl-sub { text-align: center; font-size: 14px; color: #1b1a17; }
+.deck[data-look="receipt"] .sl-code { height: 76px; margin: 0 20px; background: repeating-linear-gradient(90deg, #1b1a17 0 2px, transparent 2px 5px, #1b1a17 5px 6px, transparent 6px 10px, #1b1a17 10px 14px, transparent 14px 16px); }
+.deck[data-look="receipt"] .sl-num { color: #1b1a17; text-align: center; font-size: 78px; }
+.deck[data-look="receipt"] .sl-num::after { content: ""; }
+.deck[data-look="receipt"] .sl-unit { text-align: center; text-transform: uppercase; font-size: 18px; border-top: 2px dashed #1b1a17; padding-top: 12px; }
+.deck[data-look="receipt"] .sl-cap { font-size: 13px; text-align: center; }
+.deck[data-look="receipt"] .sl-list li { font-size: 14px; grid-template-columns: 28px 1fr; border-bottom: 1px dotted #1b1a17; }
+.deck[data-look="receipt"] .sl-list li::before { content: "x1"; color: #e4572e; font-weight: 700; font-size: 13px; }
+.deck[data-look="receipt"] .sl-chart i { background: #cfc9b8; border-radius: 0; } .deck[data-look="receipt"] .sl-chart i.is-peak { background: #e4572e; }
+.deck[data-look="receipt"] .sl-quote { font-size: 17px; font-style: normal; border: 2px dashed #1b1a17; padding: 14px; }
+.deck[data-look="receipt"] .sl-eq i { background: #1b1a17; border-radius: 0; }
+.deck[data-look="receipt"] .sl-track { background: transparent; border: 2px dashed #1b1a17; }
+.deck[data-look="receipt"] .sl-letter { font-size: 13.5px; line-height: 1.6; }
+.deck[data-look="receipt"] .sl-salute { font-style: normal; font-weight: 700; }
+.deck[data-look="receipt"] .slide::before, .deck[data-look="receipt"] .slide::after { content: ""; position: absolute; left: 0; right: 0; height: 8px; background: repeating-linear-gradient(135deg, transparent 0 4px, #cfc9b8 4px 5px); opacity: .0; }
+
+/* the original link, under the letter */
+.sl-link { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 13px 16px; border-radius: 999px; background: var(--accent); color: var(--bg); font: 600 15px/1.2 var(--fb); text-decoration: none; position: relative; z-index: 6; }
+.sl-link small { font: 400 12px/1 var(--fm); opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sl-link:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.deck[data-look="loud"] .s-letter .sl-link { background: #c8ff3d; color: #0b0c0e; }
+.deck[data-look="album"] .s-letter .sl-link { background: #14110f; color: #f3e9dc; }
+.deck[data-look="letter"] .sl-link { background: #14301f; color: #f1f4f1; }
+.deck[data-look="log"] .sl-link { border-radius: 6px; background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+.deck[data-look="log"] .sl-link span::before { content: "$ open "; opacity: .7; }
+.deck[data-look="receipt"] .sl-link { border-radius: 0; background: transparent; border: 2px dashed #1b1a17; color: #1b1a17; }
+
+
+/* ---- motion ---------------------------------------------------------------------------------------
+   A card plays when it is shown, never on scroll. One curve (--ease), nothing bounces or overshoots,
+   transform, opacity and clip-path only. With reduced motion every card shows its finished state. */
+@keyframes sl-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sl-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes sl-peak { from { background-color: var(--bar); } to { background-color: var(--accent); } }
+@keyframes sl-peak2 { from { background-color: #5ce1e6; } to { background-color: #ffb547; } }
+@keyframes sl-word { from { opacity: .16; } to { opacity: 1; } }
+@keyframes sl-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes sl-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes sl-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sl-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+@keyframes sl-disc { from { opacity: 0; transform: rotate(-140deg) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes sl-spin { to { transform: rotate(360deg); } }
+@keyframes sl-slide-up { from { opacity: 0; transform: translateY(38px); } to { opacity: 1; transform: none; } }
+
+.slide > :nth-child(1) { --k: 0; } .slide > :nth-child(2) { --k: 1; } .slide > :nth-child(3) { --k: 2; } .slide > :nth-child(4) { --k: 3; }
+.slide > :nth-child(5) { --k: 4; } .slide > :nth-child(6) { --k: 5; } .slide > :nth-child(7) { --k: 6; } .slide > :nth-child(8) { --k: 7; }
+.slide > .sl-list li:nth-child(1), .sl-list li:nth-child(1) { --k2: 0; } .sl-list li:nth-child(2) { --k2: 1; } .sl-list li:nth-child(3) { --k2: 2; }
+
+.deck:not(.deck--still) .slide.is-on > * { animation: sl-rise 640ms var(--ease) both; animation-delay: calc(var(--k, 0) * 80ms + 90ms); }
+.deck:not(.deck--still) .slide.is-on > :is(.sl-chart, .sl-list, .sl-eq, .sl-deco, .sl-axis) { animation: none; }
+.deck:not(.deck--still) .slide.is-on > .sl-axis { animation: sl-rise 520ms var(--ease) 700ms both; }
+.deck:not(.deck--still) .slide.is-on .sl-num { animation: sl-slide-up 800ms var(--ease) 120ms both; }
+.deck:not(.deck--still) .slide.is-on .sl-list li { animation: sl-rise 560ms var(--ease) both; animation-delay: calc(var(--k2, 0) * 130ms + 260ms); }
+.deck:not(.deck--still) .slide.is-on .sl-chart i { transform-origin: 50% 100%; animation: sl-grow 760ms var(--ease) both; animation-delay: calc(var(--b, 0) * 40ms + 180ms); }
+.deck:not(.deck--still) .slide.is-on .sl-chart i.is-peak { animation: sl-grow 760ms var(--ease) both, sl-peak 480ms var(--ease) both; animation-delay: calc(var(--b, 0) * 40ms + 180ms), 1000ms; }
+.deck[data-look="waveform"]:not(.deck--still) .slide.is-on .sl-chart i.is-peak { animation: sl-grow 760ms var(--ease) both, sl-peak2 480ms var(--ease) both; animation-delay: calc(var(--b, 0) * 40ms + 180ms), 1000ms; }
+.deck:not(.deck--still) .slide.is-on .sl-quote .w { animation: sl-word 420ms var(--ease) both; animation-delay: calc(var(--w, 0) * var(--ws, 45ms) + 260ms); }
+.deck:not(.deck--still) .slide.is-on .sl-quote p { animation: none; }
+.deck:not(.deck--still) .slide.is-on > .sl-quote { animation: none; }
+.deck:not(.deck--still) .slide.is-on .sl-eq i { animation: sl-grow 700ms var(--ease) both; animation-delay: calc(var(--i) * 45ms + 240ms); }
+.deck.is-playing:not(.deck--still) .slide.is-on .sl-eq i { animation: sl-eq 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.17s); }
+.deck:not(.deck--still) .slide.is-on .sl-letter p { animation: sl-rise 620ms var(--ease) both; animation-delay: calc(var(--p, 0) * 120ms + 260ms); }
+.deck:not(.deck--still) .slide.is-on > .sl-letter { animation: none; }
+.deck:not(.deck--still) .slide.is-on > .sl-link { animation: sl-rise 560ms var(--ease) 900ms both; }
+
+/* covers */
+.deck[data-look="loud"]:not(.deck--still) .slide.is-on .sl-burst { animation: sl-pop 900ms var(--ease) 100ms both; }
+.deck[data-look="loud"]:not(.deck--still) .slide.is-on .sl-title--cover { animation: sl-slide-up 900ms var(--ease) 260ms both; }
+.deck[data-look="album"]:not(.deck--still) .slide.is-on .sl-disc { animation: sl-disc 1000ms var(--ease) 100ms both; }
+.deck[data-look="album"].is-playing:not(.deck--still) .slide.is-on .sl-disc { animation: sl-spin 5s linear infinite; }
+.deck[data-look="waveform"]:not(.deck--still) .slide.is-on .sl-wave i { transform-origin: 50% 50%; animation: sl-grow 720ms var(--ease) both; animation-delay: calc(var(--b, 0) * 45ms + 140ms); }
+.deck[data-look="waveform"]:not(.deck--still) .slide.is-on > .sl-wave { animation: none; }
+.deck[data-look="letter"]:not(.deck--still) .slide.is-on .sl-rule { transform-origin: 0 50%; animation: sl-draw 900ms var(--ease) 200ms both; }
+.deck[data-look="log"]:not(.deck--still) .slide.is-on [data-typed] { animation: sl-type calc(var(--n, 12) * 34ms) steps(var(--n, 12), end) var(--t0, 120ms) both; }
+.deck[data-look="log"]:not(.deck--still) .slide.is-on > * { animation-name: none; }
+.deck[data-look="log"]:not(.deck--still) .slide.is-on > [data-typed] { animation-name: sl-type; }
+.deck[data-look="log"]:not(.deck--still) .slide.is-on .sl-list li { animation: sl-type 420ms steps(20, end) both; animation-delay: calc(var(--k2, 0) * 260ms + 520ms); }
+.deck[data-look="log"]:not(.deck--still) .slide.is-on .sl-num { animation: sl-type 700ms steps(8, end) 160ms both; }
+.deck[data-look="receipt"]:not(.deck--still) .slide.is-on { animation: sl-print 1000ms steps(26, end) both; }
+.deck[data-look="receipt"]:not(.deck--still) .slide.is-on > *, .deck[data-look="receipt"]:not(.deck--still) .slide.is-on .sl-list li, .deck[data-look="receipt"]:not(.deck--still) .slide.is-on .sl-num { animation: none; }
+.deck[data-look="receipt"]:not(.deck--still) .slide.is-on .sl-chart i { animation: sl-grow 760ms var(--ease) both; animation-delay: calc(var(--b, 0) * 40ms + 500ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide.is-on, .slide.is-past { transition: opacity .2s linear !important; transform: none !important; }
+  .deck *, .deck *::before, .deck *::after { animation: none !important; }
+  .deck-prog i.is-now::after { transform: scaleX(1); }
+}
+
+/* add-on cards: GitHub repos and where projects stand */
+.sl-rows { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 12px; }
+.sl-rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sl-rows b { font-family: var(--fd); font-size: 17px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.sl-rows em { font-style: normal; font-family: var(--fm); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.sl-rows small { grid-column: 1 / -1; font-size: 14px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.sl-rows li:nth-child(1) { --k2: 0; } .sl-rows li:nth-child(2) { --k2: 1; } .sl-rows li:nth-child(3) { --k2: 2; } .sl-rows li:nth-child(4) { --k2: 3; }
+.deck[data-look="album"] .sl-rows em { color: var(--accent); }
+.deck[data-look="letter"] .sl-rows em { color: #8a6a1f; font-weight: 700; }
+.deck[data-look="log"] .sl-rows li { border-bottom: 0; padding-bottom: 0; }
+.deck[data-look="log"] .sl-rows b::before { content: "> "; color: #7ce38b; }
+.deck[data-look="log"] .sl-rows b { font-size: 15px; }
+.deck[data-look="log"] .sl-rows small { font-size: 12.5px; }
+.deck[data-look="receipt"] .sl-rows li { border-bottom: 1px dotted #1b1a17; }
+.deck[data-look="receipt"] .sl-rows b { font-size: 15px; text-transform: uppercase; }
+.deck[data-look="receipt"] .sl-rows small { font-size: 12.5px; }
+.deck:not(.deck--still) .slide.is-on > .sl-rows { animation: none; }
+.deck:not(.deck--still) .slide.is-on .sl-rows li { animation: sl-rise 560ms var(--ease) both; animation-delay: calc(var(--k2, 0) * 130ms + 260ms); }
+.deck[data-look="log"]:not(.deck--still) .slide.is-on .sl-rows li { animation: sl-type 420ms steps(20, end) both; animation-delay: calc(var(--k2, 0) * 260ms + 520ms); }
+.deck[data-look="receipt"]:not(.deck--still) .slide.is-on .sl-rows li { animation: sl-print 520ms var(--ease) both; animation-delay: calc(var(--k2, 0) * 140ms + 300ms); }
+@media (prefers-reduced-motion: reduce) { .deck .slide .sl-rows li { animation: none !important; } }
+
+/* type: each face is used at weights it really has, so nothing is faux-bold or faux-italic */
+.deck[data-look="loud"] .sl-title, .deck[data-look="loud"] .sl-num, .deck[data-look="loud"] .sl-unit, .deck[data-look="loud"] .sl-rows b { font-weight: 800; }
+.deck[data-look="album"] .sl-title, .deck[data-look="album"] .sl-num, .deck[data-look="album"] .sl-unit, .deck[data-look="album"] .sl-rows b { font-weight: 600; }
+.deck[data-look="log"] .sl-quote, .deck[data-look="receipt"] .sl-quote, .deck[data-look="log"] .sl-salute { font-style: normal; }

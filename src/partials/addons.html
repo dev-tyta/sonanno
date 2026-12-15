@@ -1,0 +1,41 @@
+      <div class="ad-wrap" id="addons">
+        <div class="ad-head">
+          <h2 class="ap-h2">Add your own details</h2>
+          <p class="muted t-small">Optional. Each one becomes an extra card in every look, in the video, in the picture card and on your exported page. Nothing leaves this browser except the two lookups you start yourself.</p>
+        </div>
+
+        <div class="ad" id="ad-hours-box">
+          <div class="ad-top"><h3>Coding hours</h3><label class="ad-on"><input type="checkbox" id="ad-on-hours" checked> Show this card</label></div>
+          <div class="field field--full"><label for="ad-waka-url">WakaTime share link <span class="hint">(JSON)</span></label>
+            <input id="ad-waka-url" type="url" inputmode="url" autocomplete="off" placeholder="https://wakatime.com/share/@yourname/…json">
+            <span class="hint">In WakaTime open Share, then Embeddable Charts. Pick Coding Activity, the JSON format and a range of Last Year, then paste the link it gives you. Never paste your API key here.</span></div>
+          <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-waka-read">Read my hours</button></div>
+          <details class="ad-more"><summary>The link does not load? Paste the JSON instead</summary>
+            <div class="field field--full"><label for="ad-waka-json">The JSON from that link</label><textarea id="ad-waka-json" rows="4" autocomplete="off" spellcheck="false"></textarea></div>
+            <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-waka-parse">Use this JSON</button></div>
+          </details>
+          <div class="field"><label for="ad-hours">Or type your hours for the year</label><input id="ad-hours" type="number" inputmode="numeric" min="0" max="8784" placeholder="For example: 1240"></div>
+          <p class="status" id="ad-waka-out" role="status"></p>
+        </div>
+
+        <div class="ad" id="ad-gh-box">
+          <div class="ad-top"><h3>GitHub projects</h3><label class="ad-on"><input type="checkbox" id="ad-on-shipped" checked> Show this card</label></div>
+          <div class="fgrid">
+            <div class="field"><label for="ad-gh-user">GitHub username</label><input id="ad-gh-user" type="text" autocomplete="off" spellcheck="false" placeholder="yourname"></div>
+            <div class="field"><label>&nbsp;</label><button class="btn btn--secondary" type="button" id="ad-gh-read">Read my public repos</button></div>
+          </div>
+          <label class="ad-on"><input type="checkbox" id="ad-gh-forks"> Include forks</label>
+          <p class="status" id="ad-gh-out" role="status"></p>
+          <div id="ad-gh-list" class="ad-repos" hidden></div>
+          <p class="muted t-small">This reads your public repos once, from GitHub. It counts repos you pushed to this year, not commits, and it cannot see private work. Add that under What I mainly worked on.</p>
+        </div>
+
+        <div class="ad" id="ad-proj-box">
+          <div class="ad-top"><h3>What I mainly worked on</h3><label class="ad-on"><input type="checkbox" id="ad-on-status" checked> Show this card</label></div>
+          <p class="muted t-small">Up to six. Say what each one is and where it stands right now.</p>
+          <div id="ad-projects"></div>
+          <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-add">Add a project</button><button class="btn btn--secondary btn--sm" type="button" id="ad-example">Load a fictional example</button></div>
+        </div>
+
+        <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-clear">Remove all add-ons</button><button class="btn btn--secondary btn--sm" type="button" id="ad-demo" hidden>Use dev-tyta from my portfolio address</button></div>
+      </div>

@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-ground="sky" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sonanno: year-in-review maker with music</title>
+<meta name="claude:search" content="Sonanno turns a written year in review into a tap-through story with a generated soundtrack and a closing letter. People paste their writing or fill in a few details, pick one of six looks, then export a page, video or picture card. Similar to a Spotify Wrapped style year recap. Sample content is fictional.">
+<meta name="description" content="Paste what you wrote this year, or fill in a few details. Sonanno builds a story to tap through, a soundtrack to match and a closing letter, in one of six looks.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sonanno: year-in-review maker with music">
+<meta property="og:description" content="A tap-through story of your year, a soundtrack made for it and a closing letter you can read through.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="app/css/fonts.css">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>:root{--p-bg:#eef0f3;--p-surface:#e2e5ea;--p-ink:#0b0c0e;--p-muted:#5d6470;--p-accent:#1f2de6;--p-accent-ink:#fff;--p-action:#1f2de6;--p-action-ink:#fff;--p-inv-bg:#0b0c0e;--p-inv-surface:#17181a;--p-inv-ink:#eef0f3;--p-inv-muted:#8e8f92;--p-inv-accent:#eef0f3;--p-inv-accent-ink:#0b0c0e;--p-inv-action:#eef0f3;--p-inv-action-ink:#0b0c0e;--font-display:"Bricolage Grotesque", "Noto Sans", system-ui, sans-serif;--font-text:"Instrument Sans", "Noto Sans", system-ui, sans-serif;--font-mono:"DM Mono", "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;--display-weight:400;--display-tracking:-0.03em;--display-tracking-xl:-0.04em;--display-stretch:96%}</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="assets/ui/chat/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="app/css/looks.css">
+<link rel="stylesheet" href="app/css/home.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js"><link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js"><link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
+<style>
+  /* the hero's window: the exchange sits in its top 260px, above the fade */
+  .hero__window .ui-win { width: 100%; }
+  .hero__window .ui-win__body { min-height: 0; }
+  /* the app frame (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  /* the open letter fills its pane: the page keeps a reading width and the note sits in the margin beside it */
+  @media (min-width: 640px) { .app .ui-doc { width: 100%; padding: 24px 224px 0 24px; } }
+  @media (max-width: 639px) { .app .ui-doc__note { display: none; } }
+  /* the feature cards */
+  #features .panel { --p-h: 336px; }
+  #features .group ~ .grid .panel { max-height: 440px; }
+  @media (min-width: 640px) and (max-width: 1279px) { #features .panel { --p-h: 280px; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #features .grid > .card { grid-column: 1 / -1; } #features .panel { --p-h: max(180px, calc(50vh - 280px)); } }
+  @media (max-width: 639px) { #features .panel { --p-h: 140px; } #features .ui-chat__day { display: none; } #features .stage { --fade-h: 40px; } }
+  /* body text stays in the ink at 7:1 on this palette */
+  .hero--centred .hero__lead { color: var(--ink); }
+  /* a tablet and a phone keep the send form to one or two screens */
+  @media (max-width: 1279px) { #f-writing { min-height: 138px; height: 138px; } }
+  @media (min-width: 640px) and (max-width: 1023px) { #f-writing { min-height: 150px; height: clamp(150px, calc(100vh - 786px), 440px); } }
+  @media (max-width: 639px) { #words .words-facts { margin-top: var(--s-6); } #words .words-facts > div > p:last-child { display: none; } #f-writing { min-height: 360px; height: 360px; } }
+  /* on a tall tablet the closing call and the links sit together at the top of the footer screen */
+  @media (min-width: 640px) and (max-width: 1023px) { #contact .wrap { grid-template-rows: auto auto; align-content: start; row-gap: var(--s-8); } }
+  /* the statement keeps its headline wide */
+  #words .section-head { max-width: none; }
+  #words .section-head > p { max-width: 52ch; }
+  #start .start-gets { display: grid; margin: var(--s-6) 0 0; padding: 0; list-style: none; }
+  @media (min-width: 640px) and (max-width: 1023px) { #start .start-gets { display: none; } }
+  #start .start-gets > li { padding-block: var(--s-4); border-top: 1px solid var(--line); display: grid; gap: var(--s-1); }
+  #words .words-facts { margin-top: var(--s-8); }
+  #words .words-facts > div { border-top: 1px solid var(--line); padding-top: var(--s-4); }
+</style>
+</head>
+<body>
+<header class="nav nav--split">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Sonanno</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="looks.html">Looks</a></div>
+      <div class="nav__item"><a class="nav__link" href="samples.html">Samples</a></div>
+      <div class="nav__item"><a class="nav__link" href="make.html">Make</a></div>
+      <div class="nav__item"><a class="nav__link" href="export.html">Export</a></div>
+      <div class="nav__item"><a class="nav__link" href="how.html">How it works</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="make.html">Make my review</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <h1 id="hero-h" aria-label="Year-in-review maker with music"><span class="ly-mark" aria-hidden="true"></span> Year-in-review maker with music</h1>
+        <p class="hero__lead">Paste what you wrote this year, or fill in a few details. You get a story to tap through, a soundtrack made for it and a closing letter, in your choice of six looks.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="make.html">Make my review</a><a class="btn btn--secondary" href="looks.html">See the six looks</a></div>
+      </div>
+      <div class="hero__window" data-fx="grain-gradient" data-fx-seed="7" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' role="img" aria-label="Sonanno's list of what it built from one year of writing: the story, the soundtrack and the closing letter">
+        <div class="ly-piece" aria-hidden="true">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Reading" data-work="Making" data-done="Ready">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>Your year <i>/</i> <b>Album look</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 6.5h5M5.5 9.5h3"/></svg>Everything</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>Music</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 4.5h10v7H3z"/><path d="m3.5 5 4.5 3.5L12.500 5"/></svg>Letter</span>
+                <span class="ui-win__label">Looks</span>
+                <span class="ui-win__nav">Loud</span>
+                <span class="ui-win__nav">Album</span>
+                <span class="ui-win__nav">Waveform</span>
+                <span class="ui-win__nav">Letter</span>
+                <span class="ui-win__nav">Log</span>
+                <span class="ui-win__nav">Receipt</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols"><span>Part</span><span>What it holds</span><span>State</span><span>Look</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">WR</span><span class="ui-win__who">Your writing</span><span class="ui-win__sub">A year of notes, pasted in</span><span class="ui-win__st is-done">Read</span><span class="ui-win__age">Album</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">ST</span><span class="ui-win__who">Story</span><span class="ui-win__sub">Cards from January to December</span><span class="ui-win__st is-done">Built</span><span class="ui-win__age">Album</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">SO</span><span class="ui-win__who">Soundtrack</span><span class="ui-win__sub">Hopeful, scored to the cards</span><span class="ui-win__st is-done">Made</span><span class="ui-win__age">Album</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">CL</span><span class="ui-win__who">Closing letter</span><span class="ui-win__sub">Written from your own words</span><span class="ui-win__st is-you">Read it</span><span class="ui-win__age">Album</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="5">LO</span><span class="ui-win__who">Loud look</span><span class="ui-win__sub">Numbers first, in big colour</span><span class="ui-win__st">Try it</span><span class="ui-win__age">Loud</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">LE</span><span class="ui-win__who">Letter look</span><span class="ui-win__sub">A calm serif with room to read</span><span class="ui-win__st">Try it</span><span class="ui-win__age">Letter</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="looks" aria-labelledby="looks-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="looks-h">Six looks, shown live</h2><p>These are the real cards, drawn from one fictional year. Pick one to tap through it with music.</p><a class="link" href="looks.html">Open the looks page</a></div>
+      <div class="home-six" id="home-six"></div>
+    </div>
+  </section>
+
+  <section class="section" id="story" aria-labelledby="story-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5"><h2 id="story-h">Your year-in-review as cards, closing on a letter</h2></div>
+        <div class="span-6 start-7 stack-4">
+          <p>Each card is one beat of your year: the opening line, your busiest month, your chapters. Pick Loud, Album, Waveform, Letter, Log or Receipt. The cards and the letter stay the same.</p>
+          <a class="link" href="looks.html">See every look live</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The cards of one story in a list, beside the open closing letter" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Story" data-work="Music" data-done="Letter">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 6.5h5M5.5 9.5h3"/></svg>Story <i>/</i> <b>Album look</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 6.5h5M5.5 9.5h3"/></svg>Cards</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>Music</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 4.5h10v7H3z"/><path d="m3.5 5 4.5 3.5L12.500 5"/></svg>Letter</span>
+                <span class="ui-win__label">Looks</span>
+                <span class="ui-win__nav">Loud</span>
+                <span class="ui-win__nav">Album</span>
+                <span class="ui-win__nav">Waveform</span>
+                <span class="ui-win__nav">Letter</span>
+                <span class="ui-win__nav">Log</span>
+                <span class="ui-win__nav">Receipt</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Card</span><span>What it shows</span><span>Part</span><span>No.</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">OP</span><span class="ui-win__who">Opening</span><span class="ui-win__sub">Your year in one line</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">1</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">BM</span><span class="ui-win__who">Busiest month</span><span class="ui-win__sub">Where you wrote the most</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">2</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">ST</span><span class="ui-win__who">Started</span><span class="ui-win__sub">What you began this year</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">3</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">FI</span><span class="ui-win__who">Finished</span><span class="ui-win__sub">What you saw through</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">4</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">LG</span><span class="ui-win__who">Let go</span><span class="ui-win__sub">What you quietly dropped</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">5</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">TP</span><span class="ui-win__who">Turning point</span><span class="ui-win__sub">The month things changed</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">6</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SD</span><span class="ui-win__who">Soundtrack</span><span class="ui-win__sub">The mood under every card</span><span class="ui-win__st is-done" data-st>Music</span><span class="ui-win__age">7</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">RD</span><span class="ui-win__who">Reading</span><span class="ui-win__sub">One line from your writing</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">8</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">LT</span><span class="ui-win__who">Closing letter</span><span class="ui-win__sub">Written to you, from your year</span><span class="ui-win__st is-you" data-st>Letter</span><span class="ui-win__age">9</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">AL</span><span class="ui-win__who">Album look</span><span class="ui-win__sub">A tracklist and liner notes</span><span class="ui-win__st" data-st>Look</span><span class="ui-win__age">&ndash;</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">WA</span><span class="ui-win__who">Waveform look</span><span class="ui-win__sub">Your months drawn as sound</span><span class="ui-win__st" data-st>Look</span><span class="ui-win__age">&ndash;</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">Closing letter, Album look</div>
+              <div class="ui-doc__title">Dear you,</div>
+              <div class="ui-doc__text">This was the year you <mark class="ui-doc__mark is-on">stopped waiting to feel ready</mark>. You started things that scared you, finished some, and quietly let go of others. Both count.</div>
+              <div class="ui-doc__text">Look at October. That&rsquo;s who you are when something matters. You wrote more that month than in any other, and every page was about what you were building.</div>
+              <div class="ui-doc__text">In March you wrote that you would start when you felt ready. By June you had stopped asking.</div>
+              <div class="ui-doc__text">The things you let go of were mostly things you had picked up to please someone else. Letting them go was not failing.</div>
+              <div class="ui-doc__text">Keep going, and rest a little more than you think you should.</div>
+              <div class="ui-doc__text">With you,<br>Your year</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>From your writing</span></div>
+              <div class="ui-doc__msg" data-doc-msg>&ldquo;I&rsquo;ll start when I feel ready.&rdquo;</div>
+              <div class="ui-doc__where" data-doc-where>Your entry from 14 March</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">Year-in-review features. <span class="muted">A story, a soundtrack and a letter.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>A year-in-review from your writing</h3>
+            <p>Paste a journal entry, a post or notes. The cards come from your words.</p>
+            <div class="panel">
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px" data-ui-loop>
+                <div class="ui ui-panel ui-chat" data-ui="chat">
+                  <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Sonanno</div><span class="ui-chat__online">Reading</span><span class="ui-spacer"></span></div>
+                  <div class="ui-chat__body">
+                    <div class="ui-chat__day">Your writing</div>
+                    <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">This was the year I stopped waiting to feel ready.</span></div>
+                    <div class="ui-msg ui-msg--bot" data-chat-a>
+                      <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
+                      <span class="ui-msg__col">
+                        <span class="ui-chat__answer">That line opens your story. The card after it is <b>October</b>, your busiest month.</span>
+                        <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Your writing</span></span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="ui-chat__input"><span class="ui-chat__ph">Paste more</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>A year-in-review from your details</h3>
+            <p>No writing? Fill in what you finished, a hard month, a mood and a look.</p>
+            <div class="panel">
+              <div class="stage"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:16px">
+                <div class="ui ui-panel ui-checks" data-ui="checklist">
+                  <div class="ui-checks__head">
+                    <div class="ui-title">Your details</div>
+                    <span class="ui-spacer"></span>
+                    <div class="ui-meta" data-checks-count>2 of 4</div>
+                  </div>
+                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div>
+                  <ul class="ui-checks__list">
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Something you finished</span></li>
+                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Your hardest month</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">A mood for the music</span></li>
+                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">A look</span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>A soundtrack for your year-in-review</h3>
+          <p>Choose Hopeful, Driven, Tender or Restless. The music is generated for your story.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-right" style="--ax:32px;--ay:72px;--ay-sm:16px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>
+                  <div class="ui-title">Soundtrack mood</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>1 of 4 on</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Hopeful</span><span class="ui-tg__sub">Warm and rising</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Hopeful"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Driven</span><span class="ui-tg__sub">Steady and forward</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Driven"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Tender</span><span class="ui-tg__sub">Slow and soft</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Tender"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Restless</span><span class="ui-tg__sub">On edge, then calm</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Restless"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>A letter to close your year-in-review</h3>
+          <p>The story, the soundtrack and the letter arrive together, in your look.</p>
+          <div class="panel">
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 232px);--ay-sm:calc(100% - 180px)">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Your letter is ready<time>now</time></span><span class="ui-note__body">Closing letter, Album look</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Read</span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Your soundtrack is ready<time>1m</time></span><span class="ui-note__body">Hopeful, scored to the cards</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Your story is built<time>2m</time></span><span class="ui-note__body">Cards from your writing</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="words" aria-labelledby="words-h">
+    <div class="wrap">
+      <div class="section-head" data-moment="liquid-type">
+        <h2 id="words-h" class="mo-lt__type">Your review, read back to you</h2>
+        <p>The closing letter is written from what you sent. It is a few short paragraphs in plain sentences, made to be read all the way through.</p>
+        <a class="link" href="#story">Read a sample letter</a>
+      </div>
+      <div class="grid words-facts">
+        <div class="span-4 stack-3"><p class="t-card">Written from your words</p><p>It draws on what you pasted or filled in.</p></div>
+        <div class="span-4 stack-3"><p class="t-card">A few short paragraphs</p><p>Short enough to read in a minute.</p></div>
+        <div class="span-4 stack-3"><p class="t-card">Set in readable type</p><p>A full screen of its own in every look.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="start" style="--hm: 2" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="start-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5 stack-5">
+          <div class="section-head"><h2 id="start-h">Start your review</h2><p>Paste what you wrote, then pick a mood and a look. You can add a link to the full version on the next page.</p></div>
+          <ol class="start-gets">
+            <li><p class="t-card">You paste your year</p><p>A writing, or a few details, plus a mood and a look.</p></li>
+            <li><p class="t-card">Sonanno builds the review</p><p>The story, a soundtrack in your mood and the closing letter, all in your browser.</p></li>
+            <li><p class="t-card">You read it, then share it</p><p>Export a page for your portfolio, a video or a picture card.</p></li>
+          </ol>
+        </div>
+        <form class="hform span-6 start-7" id="quick" action="make.html" method="get">
+          <div><label for="q-text">Your writing</label>
+            <textarea id="q-text" name="text" autocomplete="off" placeholder="Paste what you wrote about your year. Or leave this empty and fill in the details on the next page."></textarea></div>
+          <div class="two">
+            <div><label for="q-mood">Mood</label>
+              <select id="q-mood" name="mood"><option value="">Match my writing</option><option value="hopeful">Hopeful</option><option value="driven">Driven</option><option value="tender">Tender</option><option value="restless">Restless</option></select></div>
+            <div><label for="q-look">Look</label>
+              <select id="q-look" name="look"><option value="loud">Loud</option><option value="album">Album</option><option value="waveform">Waveform</option><option value="letter">Letter</option><option value="log">Log</option><option value="receipt">Receipt</option></select></div>
+          </div>
+          <div class="btn-row"><button class="btn btn--primary" type="submit">Make my review</button><a class="btn btn--secondary" href="samples.html">Try a sample first</a></div>
+          <p class="t-small">Nothing is sent anywhere. Your writing stays in this browser while the page reads it.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Turn your year into a review</h2>
+        <p>Paste a writing or fill in a few details, then pick a look.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="make.html">Make my review<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-5"><a class="footer__mark" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Sonanno</a></div>
+        <div class="span-3 start-7 footer__col"><h3>Pages</h3><ul><li><a href="looks.html">Looks</a></li><li><a href="samples.html">Samples</a></li><li><a href="how.html">How it works</a></li></ul></div>
+        <div class="span-3 footer__col"><h3>Make</h3><ul><li><a href="make.html">Make my review</a></li><li><a href="export.html">Export</a></li></ul></div>
+      </div>
+      <div class="footer__legal"><span>&copy; 2026 Sonanno</span><a href="https://github.com/dev-tyta/sonanno" target="_blank" rel="noopener noreferrer">Source on GitHub</a></div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="make.html">Make my review</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script src="app/js/analyze.js"></script>
+<script src="app/js/samples.js"></script>
+<script src="app/js/looks.js"></script>
+<script src="app/js/store.js"></script>
+<script src="app/js/pages/home-page.js"></script>
+</body>
+</html>
