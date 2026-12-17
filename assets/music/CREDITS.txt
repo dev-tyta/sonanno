@@ -1,0 +1,19 @@
+Music in this folder, all by Kevin MacLeod (incompetech.com).
+Licensed under Creative Commons: By Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: each file is the first 70 seconds of the original, with a 3 second fade out, re-encoded at 128 kbps (tools/music.sh).
+
+carefree.mp3                  "Carefree"
+cheery-monday.mp3             "Cheery Monday"
+dreams-become-real.mp3        "Dreams Become Real"
+heartwarming.mp3              "Heartwarming"
+hyperfun.mp3                  "Hyperfun"
+inspired.mp3                  "Inspired"
+investigations.mp3            "Investigations"
+life-of-riley.mp3             "Life of Riley"
+monkeys-spinning-monkeys.mp3  "Monkeys Spinning Monkeys"
+pamgaea.mp3                   "Pamgaea"
+relaxing-piano-music.mp3      "Relaxing Piano Music"
+sneaky-snitch.mp3             "Sneaky Snitch"
+soaring.mp3                   "Soaring"
+thinking-music.mp3            "Thinking Music"
+wholesome.mp3                 "Wholesome"

@@ -23,4 +23,4 @@ COPY --from=site /src/dist ./site
 RUN useradd --system --uid 10001 sonanno
 USER sonanno
 # migrations first; the app starts only if they succeed. The visitor's address comes from Fly-Client-IP (TRUST_PROXY=true)
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app_factory --factory --host 0.0.0.0 --port ${PORT} --no-server-header"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app_factory --factory --host 0.0.0.0 --port ${PORT} --workers ${WEB_WORKERS:-2} --no-server-header"]

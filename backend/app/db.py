@@ -51,7 +51,8 @@ def make_engine(url: str) -> Engine:
         if ":memory:" in url or url in ("sqlite://", "sqlite:///"):
             kwargs["poolclass"] = StaticPool
         return create_engine(url, **kwargs)
-    return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=1800, connect_args=connect_args(url))
+    # each server process holds at most 5 connections: two processes stay well inside Supabase's session pooler (15 on the small plans)
+    return create_engine(url, pool_pre_ping=True, pool_size=3, max_overflow=2, pool_timeout=10, pool_recycle=1800, connect_args=connect_args(url))
 
 
 def make_session_factory(engine: Engine) -> sessionmaker[Session]:

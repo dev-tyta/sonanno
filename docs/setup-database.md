@@ -9,7 +9,7 @@ The server on Fly.io needs one secret, `DATABASE_URL`: the address of your Supab
 3. Copy the string. It looks like this, with your project's details:
 
    ```
-   postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres
+   postgresql://postgres:ndaDS1sBUrqCvYJE@db.nauiasqqcwzuahmxjabl.supabase.co:5432/postgres
    ```
 
 4. Replace `[YOUR-PASSWORD]` with the database password (no brackets). Forgot it? **Project Settings, Database, Reset database password**.
@@ -23,7 +23,7 @@ If the password has symbols such as `@`, `#`, `/` or `?`, write them percent-enc
 **Yourself, in a terminal (the password never reaches Claude):**
 
 ```bash
-~/.fly/bin/fly secrets set -a sonanno --stage DATABASE_URL='postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require'
+~/.fly/bin/fly secrets set -a sonanno --stage DATABASE_URL='postgresql://postgres:ndaDS1sBUrqCvYJE@db.nauiasqqcwzuahmxjabl.supabase.co:5432/postgres?sslmode=require'
 ```
 
 In Claude Code you can type it with `!` in front, but then the command, password included, is in the session's history; a separate terminal keeps it out.
