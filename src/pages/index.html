@@ -1,0 +1,62 @@
+<!--{"title": "Sonanno: share your year", "desc": "Seven quick questions, three of them just taps. Get cards, music and a letter written to you, ready to send or keep.", "plain": true, "ground": "#FFB51F", "scripts": ["app/js/review.js", "app/js/api.js", "app/js/vendor/qrcode.js", "app/js/qr.js", "app/js/cards/draw.js", "app/js/cards/record.js", "app/js/cards/receipt.js", "app/js/cards/postcards.js", "app/js/cards/merge.js", "app/js/cards/poster.js", "app/js/cards/garden.js", "app/js/site.js", "app/js/pages/landing.js"]}-->
+<a class="skip" href="#top">Skip to content</a>
+<div class="hero">
+  <!--@top-->
+  <main class="hero__in" id="top">
+    <div class="hero__text">
+      <h1>Share your year.</h1>
+      <p>Seven quick questions, three of them just taps. Get cards, music and a letter written to you, ready to send or keep.</p>
+      <div class="ask">
+        <h2>One word for your <span data-year>2026</span>?</h2>
+        <div class="chips" data-words><!--@words--></div>
+        <form class="own" id="own"><input type="text" maxlength="14" aria-label="Your own word" placeholder="Or type your own" autocomplete="off"><button class="btn btn--dark">Start</button></form>
+        <p class="small">Your answers stay on this device until you sign in.</p>
+        <a class="plain" href="paste.html">Already wrote your review? Paste it instead</a>
+      </div>
+    </div>
+    <div class="hero__art">
+      <svg class="hero__disc" viewBox="0 0 400 400" aria-hidden="true"><!--@disc--><text x="200" y="184" text-anchor="middle" font-size="12" font-weight="500" fill="#1B0F14" data-year>2026</text><text class="hero__word" id="word" x="200" y="224" text-anchor="middle" font-size="15.3" font-weight="700" letter-spacing="-.4" fill="#1B0F14">Your word</text></svg>
+      <a class="btn" href="review.html?sample"><!--@play-->Play a sample year</a>
+    </div>
+  </main>
+</div>
+
+<section class="part dark">
+  <div class="say"><h2>Drag a month. Watch the record change.</h2><p>Your months shape the pictures and the music: loud where the year was good, quiet where it was hard.</p><div id="bars"></div></div>
+  <svg class="year" id="year" viewBox="-174 -174 348 348" role="img" aria-label="A record whose grooves follow the twelve months"><circle r="159" fill="#33222A"></circle><!--@grooves--><circle r="27" fill="#FF6F42"></circle><circle r="5" fill="#1B0F14"></circle><g class="needle" style="transform:rotate(330deg)"><circle cy="-167" r="5" fill="#fff"></circle></g></svg>
+</section>
+
+<section class="part part--col" id="looks-part">
+  <h2>One year, six looks.</h2>
+  <div class="chips" id="looks" role="group" aria-label="Look"></div>
+  <p id="note" aria-live="polite"></p>
+  <div class="rail" id="spread" tabindex="0" role="group" aria-label="Four cards from a sample year"></div>
+</section>
+
+<section class="part sky">
+  <div class="say"><h2>Add what else made the year.</h2><p>Books you read. Places you went. Films, songs, anything you can list. If you write code, connect GitHub for the projects you worked on most, or WakaTime for your hours.</p></div>
+  <div class="rail" id="extras" tabindex="0" role="group" aria-label="Books, places and projects from a sample year"></div>
+</section>
+
+<section class="part plum">
+  <div class="letter" id="letter"><div class="ink"><p>Dear Kemi,</p><p>You finished four small canvases. You told me “they are not good, but I loved making them.” You made them anyway.</p><p>August was heavy. You were tired all the time and you doubted yourself. You did not hide it, so neither will I.</p><p>Then there were the Sundays, you and your mum cooking together.</p><p>With you,<br>Your 2026</p></div></div>
+  <div class="say"><h2>Then your year writes to you.</h2><p>AI writes the letter from the lines you keep, and only from those. Ask for another, or take parts out. Nobody sees it until you share it.</p></div>
+</section>
+
+<section class="part coral">
+  <div class="say"><h2>Send it to the people who were there.</h2>
+    <dl>
+      <div><dt>A video with sound</dt><dd>Sixty seconds, for WhatsApp, Instagram and TikTok. Use the music made from your year, or your own song.</dd></div>
+      <div><dt>A link</dt><dd>They press play and hear it. Switch it off whenever you want.</dd></div>
+      <div><dt>Your own website</dt><dd>Paste one line, or download the whole page and keep it.</dd></div>
+    </dl>
+  </div>
+  <div class="story"><div id="story"><div class="ticks" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div></div><a class="btn" href="review.html?sample"><!--@play-->Play a sample year</a></div>
+</section>
+
+<section class="part part--col sun">
+  <h2>So, one word for your <span data-year>2026</span>?</h2>
+  <div class="chips"><!--@words--></div>
+  <p>Your answers stay on this device until you sign in. Writing you paste in is never kept. One button deletes everything.</p>
+  <!--@foot-->
+</section>

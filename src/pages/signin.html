@@ -1,0 +1,25 @@
+<!--{"title": "Sign in | Sonanno", "desc": "Sign in with your email. We send you a code; there is no password.", "plain": true, "noindex": true, "bodyClass": "shell pink", "scripts": ["app/js/review.js", "app/js/api.js", "app/js/site.js", "app/js/pages/signin.js"]}-->
+<!--@top-->
+<main class="page" id="top">
+  <h1>Where should the letter go?</h1>
+  <p class="lede">Sign in for your letter, your link and Studio. We email you a six-digit code: there is no password to remember.</p>
+  <p class="note" id="off" hidden>Sign-in is not switched on here yet. Your cards and music still work without it.</p>
+  <form class="form" id="ask">
+    <label class="field">Your email<input type="email" name="email" required autocomplete="email" inputmode="email" maxlength="254"></label>
+    <div class="row"><button class="btn">Send me a code</button></div>
+    <p class="error" role="alert"></p>
+  </form>
+  <form class="form" id="check" hidden>
+    <p id="sent"></p>
+    <label class="field">The six numbers<input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6"></label>
+    <label class="field">Your first name, for the cards and the letter<input name="first" maxlength="40" autocomplete="given-name"></label>
+    <div class="row"><button class="btn">Sign in</button><button class="plain" type="button" id="again">Send a new code</button></div>
+    <p class="error" role="alert"></p>
+  </form>
+  <dialog id="both">
+    <h2>You already have a <span data-year></span> saved</h2>
+    <p>This device has answers too. Which should we keep?</p>
+    <div class="row"><button class="btn" value="here" type="button">The ones on this device</button><button class="btn soft" value="saved" type="button">The saved ones</button></div>
+  </dialog>
+  <p class="note">By signing in you agree that we keep your answers until you delete them. <a href="privacy.html">What we keep and why</a>.</p>
+</main>

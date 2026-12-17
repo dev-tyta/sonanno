@@ -1,4 +1,0 @@
-Typefaces bundled with Sonanno, all under the SIL Open Font License 1.1 (https://openfontlicense.org):
-Bricolage Grotesque, Instrument Sans, Instrument Serif, Newsreader, Fraunces, Manrope, Literata, JetBrains Mono, DM Mono, IBM Plex Mono,
-plus Noto Sans, Noto Serif and Noto Sans Mono, cut down to U+1E00-1EFF as fallbacks for the dotted Yoruba letters.
-Files come from the Fontsource packages of the same names. Regenerate them with tools/vendor-fonts.py.

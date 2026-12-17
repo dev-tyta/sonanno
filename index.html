@@ -1,413 +1,96 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="round" data-ground="sky" data-buttons="solid" data-motion>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sonanno: year-in-review maker with music</title>
-<meta name="claude:search" content="Sonanno turns a written year in review into a tap-through story with a generated soundtrack and a closing letter. People paste their writing or fill in a few details, pick one of six looks, then export a page, video or picture card. Similar to a Spotify Wrapped style year recap. Sample content is fictional.">
-<meta name="description" content="Paste what you wrote this year, or fill in a few details. Sonanno builds a story to tap through, a soundtrack to match and a closing letter, in one of six looks.">
+<title>Sonanno: share your year</title>
+<meta name="description" content="Seven quick questions, three of them just taps. Get cards, music and a letter written to you, ready to send or keep.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sonanno: year-in-review maker with music">
-<meta property="og:description" content="A tap-through story of your year, a soundtrack made for it and a closing letter you can read through.">
+<meta property="og:title" content="Sonanno: share your year">
+<meta property="og:description" content="Seven quick questions, three of them just taps. Get cards, music and a letter written to you, ready to send or keep.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="sonanno-api" content="">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#eef0f3">
-<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
-<link rel="stylesheet" href="app/css/fonts.css">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<style>:root{--p-bg:#eef0f3;--p-surface:#e2e5ea;--p-ink:#0b0c0e;--p-muted:#5d6470;--p-accent:#1f2de6;--p-accent-ink:#fff;--p-action:#1f2de6;--p-action-ink:#fff;--p-inv-bg:#0b0c0e;--p-inv-surface:#17181a;--p-inv-ink:#eef0f3;--p-inv-muted:#8e8f92;--p-inv-accent:#eef0f3;--p-inv-accent-ink:#0b0c0e;--p-inv-action:#eef0f3;--p-inv-action-ink:#0b0c0e;--font-display:"Bricolage Grotesque", "Noto Sans", system-ui, sans-serif;--font-text:"Instrument Sans", "Noto Sans", system-ui, sans-serif;--font-mono:"DM Mono", "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;--display-weight:400;--display-tracking:-0.03em;--display-tracking-xl:-0.04em;--display-stretch:96%}</style>
-<link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/ui/window/fragment.css">
-<link rel="stylesheet" href="assets/ui/doc/fragment.css">
-<link rel="stylesheet" href="assets/ui/chat/fragment.css">
-<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
-<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
-<link rel="stylesheet" href="assets/ui/notify/fragment.css">
-<link rel="stylesheet" href="app/css/looks.css">
-<link rel="stylesheet" href="app/css/home.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js"><link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/liquid-type/moment.js"><link rel="modulepreload" href="assets/moments/line-carries-colour/moment.js">
-<style>
-  /* the hero's window: the exchange sits in its top 260px, above the fade */
-  .hero__window .ui-win { width: 100%; }
-  .hero__window .ui-win__body { min-height: 0; }
-  /* the app frame (sections-library.md, app-frame) */
-  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
-  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
-  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
-  @media (max-width: 1023px) {
-    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .app > .app__pane--list { max-height: 252px; }
-    .app > .app__pane--list::after { display: none; }
-    .app .ui-win__side { display: none; }
-    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
-  }
-  @media (max-width: 639px) {
-    .app.ui { grid-template-rows: minmax(0, 1fr); }
-    .app > .app__pane--list { display: none; }
-    .app > .app__pane + .app__pane { border-top: 0; }
-  }
-  /* the open letter fills its pane: the page keeps a reading width and the note sits in the margin beside it */
-  @media (min-width: 640px) { .app .ui-doc { width: 100%; padding: 24px 224px 0 24px; } }
-  @media (max-width: 639px) { .app .ui-doc__note { display: none; } }
-  /* the feature cards */
-  #features .panel { --p-h: 336px; }
-  #features .group ~ .grid .panel { max-height: 440px; }
-  @media (min-width: 640px) and (max-width: 1279px) { #features .panel { --p-h: 280px; } }
-  @media (min-width: 640px) and (max-width: 1023px) { #features .grid > .card { grid-column: 1 / -1; } #features .panel { --p-h: max(180px, calc(50vh - 280px)); } }
-  @media (max-width: 639px) { #features .panel { --p-h: 140px; } #features .ui-chat__day { display: none; } #features .stage { --fade-h: 40px; } }
-  /* body text stays in the ink at 7:1 on this palette */
-  .hero--centred .hero__lead { color: var(--ink); }
-  /* a tablet and a phone keep the send form to one or two screens */
-  @media (max-width: 1279px) { #f-writing { min-height: 138px; height: 138px; } }
-  @media (min-width: 640px) and (max-width: 1023px) { #f-writing { min-height: 150px; height: clamp(150px, calc(100vh - 786px), 440px); } }
-  @media (max-width: 639px) { #words .words-facts { margin-top: var(--s-6); } #words .words-facts > div > p:last-child { display: none; } #f-writing { min-height: 360px; height: 360px; } }
-  /* on a tall tablet the closing call and the links sit together at the top of the footer screen */
-  @media (min-width: 640px) and (max-width: 1023px) { #contact .wrap { grid-template-rows: auto auto; align-content: start; row-gap: var(--s-8); } }
-  /* the statement keeps its headline wide */
-  #words .section-head { max-width: none; }
-  #words .section-head > p { max-width: 52ch; }
-  #start .start-gets { display: grid; margin: var(--s-6) 0 0; padding: 0; list-style: none; }
-  @media (min-width: 640px) and (max-width: 1023px) { #start .start-gets { display: none; } }
-  #start .start-gets > li { padding-block: var(--s-4); border-top: 1px solid var(--line); display: grid; gap: var(--s-1); }
-  #words .words-facts { margin-top: var(--s-8); }
-  #words .words-facts > div { border-top: 1px solid var(--line); padding-top: var(--s-4); }
-</style>
+<meta name="theme-color" content="#FFB51F">
+<link rel="preload" href="assets/fonts/looks/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/css/look-fonts.css">
+<link rel="stylesheet" href="app/css/site.css">
+<script defer src="app/js/review.js"></script>
+<script defer src="app/js/api.js"></script>
+<script defer src="app/js/vendor/qrcode.js"></script>
+<script defer src="app/js/qr.js"></script>
+<script defer src="app/js/cards/draw.js"></script>
+<script defer src="app/js/cards/record.js"></script>
+<script defer src="app/js/cards/receipt.js"></script>
+<script defer src="app/js/cards/postcards.js"></script>
+<script defer src="app/js/cards/merge.js"></script>
+<script defer src="app/js/cards/poster.js"></script>
+<script defer src="app/js/cards/garden.js"></script>
+<script defer src="app/js/site.js"></script>
+<script defer src="app/js/pages/landing.js"></script>
 </head>
 <body>
-<header class="nav nav--split">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Sonanno</a>
-    <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="looks.html">Looks</a></div>
-      <div class="nav__item"><a class="nav__link" href="samples.html">Samples</a></div>
-      <div class="nav__item"><a class="nav__link" href="make.html">Make</a></div>
-      <div class="nav__item"><a class="nav__link" href="export.html">Export</a></div>
-      <div class="nav__item"><a class="nav__link" href="how.html">How it works</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="make.html">Make my review</a>
+<a class="skip" href="#top">Skip to content</a>
+<div class="hero">
+  <header class="top"><a class="brand" href="index.html">Sonanno</a><nav class="who" aria-label="Account"><a class="plain" href="signin.html" data-signin>Sign in</a><a class="plain" href="studio.html" data-studio hidden>Studio</a></nav></header>
+  <main class="hero__in" id="top">
+    <div class="hero__text">
+      <h1>Share your year.</h1>
+      <p>Seven quick questions, three of them just taps. Get cards, music and a letter written to you, ready to send or keep.</p>
+      <div class="ask">
+        <h2>One word for your <span data-year>2026</span>?</h2>
+        <div class="chips" data-words><a class="btn" href="questions.html#word=Stubborn">Stubborn</a><a class="btn" href="questions.html#word=Heavy">Heavy</a><a class="btn" href="questions.html#word=Lucky">Lucky</a><a class="btn" href="questions.html#word=Slow">Slow</a><a class="btn" href="questions.html#word=Loud">Loud</a><a class="btn" href="questions.html#word=New">New</a><a class="btn" href="questions.html#word=Brave">Brave</a></div>
+        <form class="own" id="own"><input type="text" maxlength="14" aria-label="Your own word" placeholder="Or type your own" autocomplete="off"><button class="btn btn--dark">Start</button></form>
+        <p class="small">Your answers stay on this device until you sign in.</p>
+        <a class="plain" href="paste.html">Already wrote your review? Paste it instead</a>
+      </div>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
+    <div class="hero__art">
+      <svg class="hero__disc" viewBox="0 0 400 400" aria-hidden="true"><g transform="translate(0 0) scale(1.000)"><circle cx="200" cy="200" r="199" fill="#1B0F14"></circle><g class="turn" transform="rotate(0 200 200)"><path d="M200 134.2l2.3 -0.6l2.4 -0.4l2.3 0.1l2.3 0.5l2.2 0.9l2.1 1.1l2.1 1.2l2 1.2l2.1 1l2 0.8l2.2 0.6l2.2 0.6l2.2 0.6l2.2 0.7l2.1 0.9l2 1l2 1.3l1.8 1.4l1.6 1.6l1.6 1.7l1.4 1.7l1.6 1.6l1.6 1.5l2 1.4l2.1 1.1l2.3 1.1l2.3 1.3l2 1.4l1.6 1.9l1 2.2l0.6 2.4l0.2 2.5l0.1 2.6l0.1 2.4l0.5 2.3l0.8 2.1l1.4 2l1.7 1.9l1.8 2l1.8 2.1l1.3 2.3l0.6 2.4l-0.1 2.5l-0.9 2.5l-1.3 2.4l-1.4 2.3l-1.2 2.3l-0.6 2.2l-0.1 2.3l0.6 2.4l1 2.6l1.1 2.8l0.9 2.7l0.3 2.7l-0.5 2.5l-1.5 2.2l-2.1 1.8l-2.6 1.5l-2.6 1.3l-2.3 1.4l-1.6 1.8l-0.9 2.1l-0.3 2.6l0.1 3.1l0.2 3.3l0 3.3l-0.7 2.9l-1.6 2.2l-2.4 1.3l-3.1 0.3l-3.4 -0.2l-3.4 -0.5l-2.9 -0.1l-2.3 0.8l-1.5 1.9l-1.2 2.8l-0.9 3.5l-1.3 3.4l-1.6 2.7l-2.3 1.6l-2.7 0.3l-3 -0.8l-3 -1.7l-3 -1.8l-2.7 -1.6l-2.5 -0.9l-2.3 0l-2.3 0.8l-2.2 1.5l-2.4 1.8l-2.5 1.6l-2.5 0.9l-2.5 -0.3l-2.4 -1.4l-2.1 -2l-2 -2.3l-1.9 -2.1l-1.9 -1.8l-1.9 -1.3l-2 -1.2l-1.9 -1.1l-1.9 -1.1l-1.9 -1.1l-1.9 -1.1l-1.9 -1.1l-1.9 -1.1l-1.8 -1.1l-1.9 -1.2l-1.8 -1.2l-1.7 -1.4l-1.7 -1.3l-1.7 -1.5l-1.7 -1.4l-1.7 -1.4l-1.8 -1.4l-1.8 -1.4l-1.8 -1.5l-1.6 -1.6l-1.4 -1.8l-1.1 -2l-0.9 -2.1l-0.8 -2.2l-0.6 -2.2l-0.7 -2.1l-0.7 -2.1l-1 -2.1l-1.2 -2l-1.6 -1.9l-1.8 -2l-1.9 -2.1l-1.5 -2.2l-0.9 -2.3l0 -2.5l0.7 -2.5l1.3 -2.4l1.4 -2.3l1.2 -2.3l0.6 -2.2l0 -2.3l-0.6 -2.5l-1.2 -2.6l-1.4 -2.8l-1.2 -2.9l-0.7 -2.9l0.3 -2.6l1.5 -2.2l2.3 -1.8l2.9 -1.4l3 -1.1l2.6 -1.3l1.7 -1.7l0.8 -2.2l0.2 -2.7l-0.2 -3.1l0 -3.3l0.4 -3l1.2 -2.4l2 -1.7l2.6 -0.9l3.1 -0.3l3.2 0.1l3 0l2.6 -0.3l2.1 -0.9l1.8 -1.6l1.4 -2.3l1.4 -2.5l1.5 -2.4l1.9 -1.9l2.3 -1l2.6 -0.1l2.7 0.5l2.7 0.8l2.7 1l2.4 0.7l2.4 0.3l2.3 0l2.2 -0.4l2.2 -0.6l2.3 -0.7zM200 129.2l2.5 -0.6l2.5 -0.4l2.5 0.1l2.5 0.5l2.4 0.9l2.3 1.2l2.2 1.2l2.2 1.2l2.2 1.1l2.3 0.9l2.3 0.7l2.3 0.7l2.4 0.6l2.3 0.8l2.3 0.9l2.2 1.2l2.1 1.3l1.9 1.5l1.8 1.7l1.7 1.8l1.6 1.9l1.6 1.7l1.8 1.7l2.1 1.4l2.2 1.3l2.4 1.3l2.4 1.3l2.2 1.6l1.6 2l1.2 2.4l0.6 2.6l0.3 2.6l0.2 2.7l0.2 2.6l0.5 2.5l0.9 2.2l1.4 2.2l1.7 2.1l1.9 2.2l1.8 2.2l1.4 2.5l0.6 2.6l-0.1 2.6l-0.9 2.7l-1.3 2.6l-1.4 2.5l-1.2 2.4l-0.7 2.4l0 2.5l0.5 2.6l0.9 2.8l1.1 2.9l0.9 2.9l0.2 2.9l-0.5 2.7l-1.5 2.3l-2.3 1.9l-2.6 1.7l-2.7 1.5l-2.3 1.5l-1.7 1.9l-1 2.3l-0.4 2.8l0 3.2l0.1 3.5l-0.2 3.4l-0.8 3l-1.7 2.3l-2.5 1.4l-3.3 0.5l-3.5 -0.2l-3.5 -0.3l-3.1 0l-2.4 0.9l-1.7 1.9l-1.3 3l-1.2 3.5l-1.3 3.4l-1.9 2.9l-2.3 1.6l-2.9 0.4l-3.2 -0.8l-3.2 -1.6l-3.2 -1.8l-2.9 -1.6l-2.6 -0.8l-2.5 0l-2.4 0.8l-2.5 1.5l-2.5 1.8l-2.7 1.6l-2.7 0.9l-2.6 -0.3l-2.6 -1.4l-2.3 -2.1l-2.1 -2.3l-2.1 -2.2l-2.1 -1.8l-2.1 -1.4l-2.1 -1.2l-2.1 -1.1l-2.1 -1.2l-2 -1.2l-2 -1.2l-2.1 -1.2l-2 -1.2l-2 -1.2l-2 -1.3l-1.9 -1.3l-1.9 -1.4l-1.9 -1.5l-1.7 -1.6l-1.8 -1.5l-1.9 -1.6l-1.9 -1.5l-1.9 -1.5l-1.9 -1.6l-1.8 -1.8l-1.5 -2l-1.2 -2.1l-0.9 -2.3l-0.9 -2.3l-0.7 -2.3l-0.7 -2.4l-0.8 -2.2l-1 -2.2l-1.3 -2.2l-1.7 -2.1l-1.8 -2.1l-1.9 -2.3l-1.5 -2.4l-0.9 -2.5l-0.1 -2.6l0.7 -2.7l1.3 -2.6l1.4 -2.5l1.2 -2.4l0.6 -2.5l0.1 -2.4l-0.6 -2.6l-1.2 -2.8l-1.4 -3l-1.2 -3.1l-0.5 -3l0.4 -2.8l1.4 -2.4l2.4 -1.9l3 -1.6l3.1 -1.3l2.6 -1.4l1.8 -1.8l1 -2.4l0.3 -2.8l-0.1 -3.3l0 -3.4l0.6 -3.1l1.3 -2.6l2.1 -1.8l2.8 -1l3.2 -0.4l3.3 0l3.2 -0.1l2.7 -0.4l2.3 -1.1l1.9 -1.7l1.5 -2.3l1.6 -2.6l1.7 -2.5l2.1 -1.9l2.4 -1.1l2.7 -0.2l2.9 0.5l2.9 0.8l2.8 0.9l2.7 0.6l2.5 0.4l2.4 -0.1l2.4 -0.4l2.5 -0.6l2.4 -0.7zM200 124.2l2.7 -0.6l2.7 -0.4l2.7 0.1l2.6 0.6l2.6 0.9l2.4 1.2l2.4 1.3l2.4 1.2l2.4 1.1l2.4 1l2.4 0.8l2.5 0.7l2.6 0.7l2.5 0.9l2.4 1l2.3 1.2l2.3 1.5l2 1.6l2 1.8l1.8 1.9l1.7 2l1.8 1.8l1.9 1.8l2.2 1.6l2.4 1.4l2.5 1.4l2.5 1.5l2.2 1.7l1.8 2.2l1.2 2.5l0.7 2.7l0.4 2.9l0.2 2.8l0.3 2.8l0.6 2.6l0.9 2.4l1.5 2.3l1.8 2.3l1.9 2.3l1.8 2.5l1.4 2.6l0.7 2.7l-0.1 2.9l-0.9 2.8l-1.3 2.8l-1.4 2.7l-1.2 2.6l-0.7 2.6l-0.1 2.6l0.5 2.8l0.9 2.9l1.1 3.1l0.8 3.1l0.2 3l-0.6 2.9l-1.6 2.5l-2.3 2.1l-2.7 1.8l-2.8 1.6l-2.4 1.7l-1.8 2.1l-1.1 2.4l-0.5 2.9l-0.1 3.4l0 3.6l-0.3 3.5l-0.9 3.2l-1.8 2.4l-2.7 1.5l-3.3 0.6l-3.8 -0.1l-3.6 -0.2l-3.2 0.1l-2.6 1l-1.8 2.1l-1.5 3l-1.3 3.6l-1.5 3.5l-2 2.9l-2.5 1.7l-3.1 0.4l-3.3 -0.7l-3.4 -1.6l-3.3 -1.7l-3.1 -1.5l-2.8 -0.9l-2.7 0l-2.6 0.9l-2.6 1.5l-2.7 1.8l-2.8 1.6l-2.9 0.9l-2.9 -0.4l-2.7 -1.3l-2.5 -2.2l-2.3 -2.3l-2.2 -2.2l-2.2 -1.9l-2.3 -1.4l-2.3 -1.3l-2.3 -1.2l-2.2 -1.2l-2.2 -1.3l-2.2 -1.3l-2.2 -1.3l-2.2 -1.2l-2.1 -1.3l-2.1 -1.4l-2.1 -1.5l-2 -1.5l-2 -1.6l-1.9 -1.7l-1.9 -1.7l-2 -1.6l-2 -1.7l-2.1 -1.7l-2 -1.7l-1.8 -1.9l-1.6 -2.1l-1.3 -2.3l-1 -2.4l-1 -2.5l-0.8 -2.5l-0.8 -2.5l-0.8 -2.4l-1.1 -2.4l-1.3 -2.3l-1.7 -2.3l-1.9 -2.3l-1.9 -2.4l-1.6 -2.6l-0.9 -2.7l-0.1 -2.8l0.7 -2.8l1.3 -2.8l1.4 -2.7l1.2 -2.6l0.7 -2.6l0 -2.6l-0.6 -2.8l-1.1 -3l-1.3 -3.1l-1.2 -3.3l-0.5 -3.2l0.5 -2.9l1.5 -2.6l2.5 -2.1l3 -1.6l3.2 -1.5l2.7 -1.6l1.9 -2l1.1 -2.5l0.3 -3l0 -3.4l0.2 -3.5l0.7 -3.3l1.4 -2.6l2.2 -2l2.9 -1.1l3.4 -0.5l3.4 -0.2l3.3 -0.2l2.9 -0.5l2.4 -1.1l2.1 -1.8l1.7 -2.4l1.7 -2.7l1.9 -2.5l2.2 -2l2.6 -1.2l2.9 -0.3l3 0.5l3.1 0.7l3 0.9l2.8 0.6l2.7 0.3l2.6 -0.1l2.6 -0.4l2.6 -0.6l2.6 -0.7z" fill="none" stroke="#FFB51F" stroke-width="2.6" opacity="1"></path><path d="M200 114.2l3 -0.4l3 0.1l3 0.6l2.9 1l2.9 0.8l2.9 0.6l2.9 0.3l3 0.6l2.8 0.9l2.7 1.4l2.6 1.5l2.6 1.4l2.7 1.2l2.7 1l2.8 1.2l2.5 1.5l2.4 1.8l2.3 1.9l2.3 1.8l2.6 1.6l2.6 1.4l2.7 1.6l2.3 1.9l1.9 2.3l1.7 2.6l1.8 2.4l2.2 2.1l2.4 2l2.3 2.2l1.5 2.6l0.9 3l0.8 3l1 2.9l1.7 2.5l2 2.5l1.7 2.7l0.9 2.9l0.1 3.2l-0.1 3.1l0.4 3l1.2 2.9l1.5 2.9l1 3.1l0 3.1l-0.9 3.1l-1 3l-0.4 3.1l0.5 3.1l0.9 3.2l0.3 3.2l-0.8 3l-1.7 2.8l-1.7 2.8l-1 2.9l-0.1 3.2l0.3 3.4l-0.5 3.3l-1.7 2.7l-2.6 2.2l-2.5 2.1l-1.7 2.6l-0.7 3.2l-0.5 3.5l-1.1 3.1l-2.4 2.2l-3 1.5l-3 1.5l-2.1 2.3l-1.1 3.4l-1 3.7l-1.9 2.9l-3 1.3l-3.8 0.3l-3.5 0.4l-2.6 1.7l-1.9 3.1l-2 3.3l-2.7 1.9l-3.5 0l-3.8 -0.9l-3.4 -0.5l-3 1l-2.6 2.2l-2.8 2l-3.2 0.7l-3.3 -0.7l-3.3 -1.3l-3.2 -0.7l-3 0.4l-3.1 1.3l-3.2 1.1l-3.1 -0.1l-3 -1.6l-2.9 -2l-2.8 -1.6l-2.9 -0.8l-3 -0.7l-2.8 -1.1l-2.6 -1.7l-2.5 -1.9l-2.4 -1.8l-2.5 -1.6l-2.4 -1.5l-2.5 -1.4l-2.5 -1.5l-2.5 -1.4l-2.4 -1.6l-2.4 -1.6l-2.4 -1.6l-2.4 -1.6l-2.4 -1.7l-2.4 -1.7l-2.2 -1.8l-2.1 -2.1l-1.9 -2.2l-1.9 -2.3l-2 -2.1l-2 -2.2l-1.9 -2.3l-1.6 -2.5l-1.2 -2.7l-1.1 -2.8l-1.3 -2.6l-1.5 -2.6l-1.8 -2.5l-1.7 -2.6l-1.3 -2.8l-0.6 -2.9l-0.3 -3.1l-0.6 -2.9l-1.2 -2.9l-1.6 -2.9l-1.2 -3l-0.1 -3.1l0.9 -3.1l1 -3l0.4 -3.1l-0.6 -3.1l-1 -3.2l-0.4 -3.3l0.6 -3l1.7 -2.9l1.8 -2.7l0.9 -2.9l-0.2 -3.4l-0.6 -3.6l0.3 -3.4l1.7 -2.7l2.9 -2.1l2.8 -2l1.7 -2.6l0.6 -3.3l0.4 -3.6l1.4 -3l2.7 -1.9l3.4 -1.3l3.1 -1.3l2.3 -2.1l1.4 -3l1.5 -3.1l2.2 -2.3l3 -1.3l3.4 -0.6l3.2 -0.7l2.6 -1.7l2.2 -2.5l2.2 -2.5l2.8 -1.5l3.2 -0.3l3.5 0.3l3.2 0l3 -0.8l2.8 -1.2l2.9 -1.1l3 -0.4l3.1 0.3l3.1 0.5l3 0.3l3 -0.2l3 -0.5zM200 109.2l3.2 -0.4l3.2 0.1l3.1 0.7l3.1 1l3 0.8l3.1 0.6l3.1 0.4l3.2 0.6l3 1l2.8 1.4l2.8 1.5l2.7 1.5l2.9 1.3l2.9 1.1l2.9 1.3l2.7 1.6l2.5 1.8l2.5 2l2.4 1.9l2.7 1.8l2.8 1.5l2.8 1.7l2.4 2l2.1 2.5l1.7 2.7l1.9 2.5l2.3 2.3l2.6 2.1l2.3 2.3l1.7 2.8l1 3.1l0.8 3.2l1.1 3l1.7 2.8l2.1 2.6l1.7 2.8l1 3.1l0.2 3.4l-0.1 3.3l0.5 3.2l1.1 3l1.6 3.1l1 3.2l0 3.3l-0.9 3.3l-1 3.2l-0.4 3.2l0.5 3.3l0.8 3.4l0.3 3.4l-0.8 3.2l-1.7 3l-1.8 2.8l-1.1 3.1l-0.1 3.4l0.2 3.6l-0.5 3.4l-1.8 2.9l-2.7 2.3l-2.6 2.3l-1.7 2.7l-0.8 3.4l-0.6 3.6l-1.3 3.3l-2.4 2.3l-3.2 1.7l-3.1 1.6l-2.2 2.4l-1.3 3.5l-1.1 3.8l-2 3l-3.2 1.5l-3.9 0.3l-3.6 0.5l-2.8 1.9l-2 3.1l-2.2 3.4l-2.8 1.9l-3.7 0.1l-4 -0.8l-3.6 -0.4l-3.1 1l-2.8 2.2l-3 2l-3.3 0.8l-3.5 -0.6l-3.5 -1.3l-3.3 -0.7l-3.2 0.4l-3.3 1.3l-3.3 1.1l-3.4 -0.2l-3.2 -1.5l-3 -2.1l-3 -1.6l-3.1 -0.9l-3.1 -0.7l-2.9 -1.1l-2.8 -1.7l-2.7 -2l-2.6 -1.8l-2.6 -1.7l-2.6 -1.6l-2.7 -1.5l-2.6 -1.5l-2.7 -1.6l-2.5 -1.6l-2.6 -1.7l-2.5 -1.7l-2.5 -1.8l-2.5 -1.8l-2.5 -1.8l-2.4 -2l-2.2 -2.2l-2 -2.3l-2 -2.4l-2.1 -2.3l-2.2 -2.3l-2 -2.4l-1.6 -2.7l-1.3 -2.9l-1.2 -2.9l-1.4 -2.8l-1.6 -2.7l-1.8 -2.7l-1.8 -2.7l-1.3 -3l-0.6 -3.1l-0.4 -3.2l-0.6 -3.1l-1.3 -3.1l-1.6 -3l-1.2 -3.2l-0.1 -3.3l0.9 -3.3l1 -3.2l0.4 -3.2l-0.6 -3.3l-0.9 -3.4l-0.5 -3.4l0.7 -3.3l1.7 -3l1.9 -2.9l1 -3.1l-0.2 -3.5l-0.5 -3.7l0.3 -3.6l1.8 -2.9l3 -2.2l2.8 -2.2l1.8 -2.7l0.8 -3.5l0.5 -3.7l1.5 -3.2l2.7 -2.1l3.6 -1.3l3.2 -1.5l2.4 -2.2l1.6 -3.1l1.6 -3.2l2.3 -2.5l3.2 -1.4l3.5 -0.6l3.4 -0.9l2.7 -1.7l2.3 -2.6l2.4 -2.6l2.9 -1.6l3.5 -0.4l3.6 0.3l3.4 -0.1l3.1 -0.8l3 -1.3l3 -1.1l3.2 -0.4l3.3 0.2l3.3 0.5l3.2 0.3l3.1 -0.2l3.2 -0.5zM200 104.2l3.4 -0.4l3.3 0.1l3.3 0.7l3.3 1l3.2 0.9l3.2 0.6l3.4 0.4l3.2 0.7l3.2 1l3 1.5l2.9 1.6l3 1.5l3 1.4l3 1.2l3.1 1.4l2.8 1.6l2.7 2l2.6 2.1l2.6 2l2.8 1.8l2.9 1.7l2.9 1.8l2.6 2.2l2.2 2.5l1.9 2.9l2 2.6l2.4 2.4l2.6 2.3l2.5 2.5l1.7 2.9l1.1 3.3l0.8 3.3l1.3 3.2l1.7 2.9l2.2 2.8l1.8 3l1 3.3l0.2 3.5l0 3.4l0.5 3.4l1.2 3.2l1.5 3.3l1.1 3.4l0 3.4l-0.9 3.5l-1 3.4l-0.4 3.4l0.5 3.4l0.8 3.6l0.2 3.5l-0.8 3.4l-1.8 3.2l-1.8 3l-1.1 3.2l-0.2 3.6l0.1 3.8l-0.5 3.5l-1.9 3l-2.7 2.6l-2.7 2.4l-1.9 2.9l-0.9 3.5l-0.7 3.8l-1.4 3.3l-2.5 2.5l-3.3 1.8l-3.2 1.7l-2.3 2.6l-1.4 3.6l-1.3 3.9l-2.1 3.2l-3.4 1.5l-4 0.4l-3.8 0.6l-2.9 2l-2.2 3.3l-2.3 3.3l-3 2.1l-3.8 0.2l-4.2 -0.8l-3.7 -0.4l-3.3 1.2l-3 2.2l-3.2 2l-3.4 0.9l-3.7 -0.7l-3.7 -1.2l-3.5 -0.8l-3.4 0.5l-3.4 1.3l-3.5 1.1l-3.5 -0.2l-3.4 -1.6l-3.2 -2l-3.2 -1.6l-3.2 -1l-3.3 -0.7l-3.1 -1.2l-3 -1.8l-2.8 -2l-2.7 -1.9l-2.8 -1.8l-2.8 -1.6l-2.8 -1.6l-2.8 -1.6l-2.8 -1.6l-2.7 -1.8l-2.7 -1.8l-2.6 -1.8l-2.7 -1.9l-2.7 -1.8l-2.6 -2l-2.5 -2.1l-2.3 -2.3l-2.2 -2.5l-2.1 -2.5l-2.2 -2.4l-2.2 -2.5l-2.1 -2.6l-1.7 -2.8l-1.4 -3l-1.3 -3.1l-1.4 -3l-1.7 -2.8l-1.9 -2.9l-1.8 -2.9l-1.4 -3.1l-0.7 -3.3l-0.4 -3.4l-0.6 -3.3l-1.3 -3.2l-1.7 -3.2l-1.2 -3.4l-0.1 -3.4l0.9 -3.5l1 -3.4l0.4 -3.4l-0.6 -3.4l-0.9 -3.6l-0.4 -3.6l0.7 -3.4l1.8 -3.2l1.9 -3l1 -3.3l-0.1 -3.7l-0.4 -3.9l0.3 -3.7l1.9 -3.1l3 -2.4l3 -2.3l1.9 -2.9l0.8 -3.6l0.6 -3.9l1.6 -3.2l2.9 -2.3l3.6 -1.5l3.4 -1.5l2.5 -2.4l1.8 -3.2l1.7 -3.3l2.4 -2.6l3.3 -1.5l3.7 -0.8l3.5 -0.9l2.9 -1.9l2.5 -2.6l2.5 -2.7l3.1 -1.7l3.6 -0.4l3.8 0.2l3.5 -0.1l3.3 -0.9l3.2 -1.3l3.2 -1.2l3.4 -0.5l3.4 0.3l3.5 0.5l3.4 0.2l3.3 -0.2l3.3 -0.5z" fill="none" stroke="#A85C7E" stroke-width="1.5" opacity="1"></path><path d="M200 94.2l5.6 -0.4l5.5 0.1l5.6 0.7l5.4 1.3l5.3 1.8l5.1 2.2l5 2.3l4.9 2.6l4.8 2.6l4.7 2.7l4.7 2.7l4.7 2.8l4.7 2.8l4.8 3l4.6 3.2l4.5 3.4l4.1 4l3.5 4.4l2.9 4.9l2.3 5.2l1.9 5.3l1.8 5.3l1.9 5.2l2 5.1l2.2 5.1l2.2 5.2l2.3 5.4l1.9 5.5l1.3 5.6l0.5 5.8l-0.4 5.8l-1.1 5.7l-1.7 5.5l-2.1 5.4l-2.3 5.2l-2.2 5.2l-1.9 5.2l-1.5 5.4l-1.4 5.6l-1.4 5.7l-1.6 5.7l-2.2 5.7l-2.7 5.3l-3.6 4.8l-4.3 4.1l-5.1 3.2l-5.6 2.4l-5.7 2.1l-5.5 2l-5 2.5l-4.7 3.1l-4.5 3.7l-4.6 3.9l-4.9 3.6l-5.3 2.8l-5.7 1.8l-6 0.7l-6 -0.3l-5.9 -1l-5.8 -1.4l-5.6 -1.8l-5.5 -1.8l-5.4 -1.5l-5.4 -1.4l-5.3 -1.6l-5.1 -2l-4.9 -2.4l-4.7 -2.8l-4.6 -2.8l-4.7 -2.7l-4.6 -2.7l-4.5 -3l-4.3 -3.1l-4.3 -3.3l-4 -3.6l-3.9 -3.8l-3.6 -4l-3.6 -4.1l-3.4 -4.2l-3.2 -4.5l-3 -4.6l-2.9 -4.7l-2.8 -4.9l-2.5 -5l-2 -5.3l-1.4 -5.4l-0.6 -5.6l-0.1 -5.7l0.1 -5.6l0.1 -5.5l-0.1 -5.5l-0.5 -5.7l-0.6 -5.7l-0.7 -6l-0.3 -6l0.3 -6.1l1.3 -5.8l2.6 -5.4l3.6 -4.8l4.3 -4.3l4.6 -3.9l4.4 -3.8l4.1 -4l3.5 -4.3l3.3 -4.6l3.2 -4.9l3.4 -4.8l3.8 -4.6l4.3 -4l4.9 -3.4l5.4 -2.3l5.8 -1.4l6 -0.5l5.9 -0.3l5.7 -0.4l5.6 -0.5l5.5 -0.7l5.4 -0.7l5.5 -0.8l5.5 -0.6zM200 89.2l5.8 -0.4l5.9 0.1l5.8 0.8l5.7 1.3l5.5 1.9l5.4 2.2l5.2 2.5l5.1 2.6l5.1 2.7l4.9 2.9l4.9 2.8l5 3l4.9 3l4.9 3.1l4.9 3.3l4.6 3.7l4.3 4.1l3.7 4.7l3 5.1l2.4 5.4l2.1 5.5l1.9 5.5l2 5.5l2 5.4l2.3 5.4l2.3 5.4l2.3 5.6l2 5.7l1.3 6l0.5 6l-0.4 6l-1.1 6l-1.7 5.8l-2.2 5.6l-2.3 5.5l-2.3 5.4l-2 5.5l-1.7 5.6l-1.4 5.9l-1.5 5.9l-1.8 6l-2.3 5.8l-2.9 5.5l-3.8 5l-4.5 4.3l-5.3 3.4l-5.8 2.6l-5.9 2.2l-5.6 2.2l-5.3 2.6l-4.9 3.3l-4.7 3.8l-4.9 4l-5.1 3.7l-5.6 2.9l-6 1.8l-6.2 0.7l-6.2 -0.2l-6.2 -1l-6.1 -1.4l-5.9 -1.8l-5.7 -1.8l-5.7 -1.6l-5.6 -1.4l-5.5 -1.6l-5.4 -2.1l-5.2 -2.6l-4.9 -2.8l-4.9 -2.9l-4.9 -2.9l-4.8 -2.8l-4.7 -3.1l-4.6 -3.3l-4.4 -3.5l-4.3 -3.7l-4 -4l-3.8 -4.2l-3.7 -4.3l-3.6 -4.5l-3.3 -4.7l-3.2 -4.8l-3 -5l-2.9 -5.1l-2.6 -5.3l-2.1 -5.5l-1.4 -5.7l-0.7 -5.9l-0.1 -5.8l0.1 -5.9l0.1 -5.8l-0.1 -5.8l-0.5 -5.9l-0.6 -6l-0.6 -6.2l-0.2 -6.3l0.4 -6.3l1.4 -6.1l2.6 -5.6l3.7 -5.1l4.5 -4.5l4.7 -4.1l4.6 -4.1l4.2 -4.2l3.7 -4.5l3.4 -4.8l3.4 -5l3.6 -5l4 -4.7l4.6 -4.2l5.1 -3.5l5.6 -2.5l6.1 -1.4l6.2 -0.7l6.2 -0.4l6 -0.4l5.8 -0.6l5.7 -0.7l5.7 -0.8l5.7 -0.7l5.8 -0.7zM200 84.2l6.1 -0.4l6.1 0.2l6.1 0.7l5.9 1.4l5.8 1.9l5.6 2.3l5.5 2.6l5.4 2.7l5.2 2.9l5.2 2.9l5.2 3l5.1 3.1l5.1 3.2l5.2 3.3l5 3.5l4.8 3.9l4.5 4.3l3.8 4.8l3.2 5.4l2.5 5.6l2.2 5.8l2.1 5.7l2 5.7l2.2 5.6l2.3 5.7l2.4 5.7l2.4 5.8l2 6l1.3 6.2l0.5 6.3l-0.4 6.3l-1.1 6.2l-1.8 6.1l-2.2 5.9l-2.4 5.7l-2.4 5.7l-2 5.7l-1.8 5.9l-1.6 6l-1.6 6.2l-2 6.2l-2.4 6l-3.1 5.8l-3.8 5.2l-4.8 4.4l-5.4 3.6l-6 2.8l-6.1 2.4l-5.9 2.3l-5.5 2.7l-5.1 3.4l-5 4l-5.1 4.1l-5.4 3.7l-5.8 3l-6.2 1.9l-6.5 0.7l-6.5 -0.2l-6.5 -0.9l-6.3 -1.4l-6.2 -1.8l-6 -1.8l-5.9 -1.6l-5.9 -1.5l-5.7 -1.7l-5.7 -2.2l-5.4 -2.6l-5.2 -2.9l-5.1 -3.1l-5.1 -2.9l-5 -3.1l-4.9 -3.2l-4.8 -3.4l-4.7 -3.7l-4.4 -3.9l-4.2 -4.2l-4 -4.4l-3.9 -4.5l-3.7 -4.7l-3.4 -4.9l-3.3 -5.1l-3.2 -5.2l-3 -5.3l-2.6 -5.5l-2.2 -5.8l-1.5 -6l-0.7 -6.1l-0.2 -6.1l0.1 -6.1l0.1 -6.1l-0.1 -6.1l-0.4 -6.1l-0.6 -6.3l-0.5 -6.4l-0.3 -6.6l0.5 -6.5l1.5 -6.4l2.7 -5.9l3.9 -5.3l4.6 -4.7l4.8 -4.4l4.8 -4.2l4.3 -4.4l3.9 -4.7l3.6 -5l3.6 -5.2l3.8 -5.2l4.2 -4.9l4.8 -4.3l5.3 -3.6l5.8 -2.7l6.3 -1.5l6.5 -0.8l6.4 -0.4l6.3 -0.5l6 -0.6l6 -0.8l6 -0.9l6 -0.7l6 -0.7z" fill="none" stroke="#FFB9CC" stroke-width="2.6" opacity="1"></path><path d="M200 74.2l4.4 -1l4.5 -0.4l4.4 0.4l4.4 1.2l4.1 1.7l4.1 1.9l4.1 1.7l4.1 1.4l4.2 1.1l4.3 0.9l4.3 0.9l4.2 1.2l4.1 1.7l3.8 2.1l3.6 2.6l3.4 2.8l3.3 2.8l3.4 2.8l3.4 2.6l3.8 2.2l3.9 2.1l4.1 2.1l3.9 2.3l3.6 2.8l2.8 3.5l2.1 4l1.6 4.4l1.5 4.2l2 4l2.5 3.5l3.2 3.2l3.4 3.2l3.4 3.4l2.7 3.8l1.7 4.2l0.6 4.6l-0.2 4.7l-0.5 4.7l-0.3 4.6l0.6 4.3l1.7 4.1l2.4 4.2l2.6 4.3l2 4.4l0.8 4.6l-0.7 4.6l-1.9 4.4l-2.6 4.3l-2.5 4.2l-1.7 4.1l-0.5 4.4l0.6 4.6l1.3 5l1.2 5.1l0.2 4.9l-1.4 4.5l-3 3.8l-4.1 3.1l-4.6 2.7l-3.9 2.9l-2.8 3.4l-1.5 4.2l-0.5 5.1l-0.2 5.5l-0.6 5.5l-1.8 4.7l-3.3 3.3l-4.8 1.9l-5.7 0.6l-5.7 0.3l-4.8 1.1l-3.4 2.7l-2.2 4.5l-1.5 5.9l-1.8 6.1l-2.8 4.9l-4.1 2.7l-5.2 0.1l-5.8 -1.7l-5.8 -2.3l-5.3 -1.6l-4.5 0.1l-4 2l-3.7 3.5l-3.9 3.9l-4.1 3.2l-4.5 1.7l-4.7 -0.1l-4.8 -1.7l-4.6 -2.7l-4.4 -2.9l-4.3 -2l-4.3 -0.6l-4.5 0.5l-4.6 0.7l-4.5 0.1l-4.4 -1l-4 -2l-3.8 -2.7l-3.7 -2.7l-3.7 -2.5l-3.7 -2.3l-3.7 -2.1l-3.7 -2.1l-3.8 -2l-3.7 -2.1l-3.7 -2.2l-3.6 -2.3l-3.6 -2.4l-3.4 -2.6l-3.3 -2.7l-3.1 -3l-3 -3.1l-2.9 -3.1l-3.1 -3l-3.2 -3l-3.2 -3l-3 -3.2l-2.7 -3.5l-2.2 -3.8l-1.7 -4l-1.5 -4.2l-1.3 -4.2l-1.4 -4l-1.7 -4l-2.2 -3.9l-2.6 -3.7l-2.9 -3.9l-2.5 -4l-1.7 -4.3l-0.4 -4.5l0.8 -4.7l1.5 -4.6l1.4 -4.4l0.6 -4.4l-0.6 -4.4l-1.5 -4.4l-2 -4.7l-1.8 -4.8l-0.7 -4.8l0.7 -4.6l2.4 -4.2l3.6 -3.8l3.8 -3.4l3.2 -3.6l1.7 -4l0.1 -4.7l-1 -5.4l-1.2 -5.8l0 -5.4l1.8 -4.4l3.7 -3.3l5.1 -2.1l5.6 -1.5l5.1 -1.6l3.9 -2.4l2.5 -3.6l1.5 -4.7l1.3 -5.3l1.7 -5l2.7 -4.1l3.9 -2.6l4.8 -1.3l5.3 -0.1l5.3 0.1l4.8 -0.5l4.1 -1.5l3.5 -2.9l3.2 -3.7l3.5 -3.6l3.9 -2.7l4.3 -1.3l4.7 -0.1l4.8 0.8l4.8 1.1l4.5 0.7l4.4 0.2l4.3 -0.4l4.3 -0.9l4.4 -1.1zM200 69.2l4.6 -1l4.6 -0.4l4.6 0.5l4.5 1.2l4.4 1.7l4.3 1.9l4.2 1.8l4.3 1.4l4.3 1.1l4.5 1l4.4 1l4.4 1.3l4.3 1.7l3.9 2.2l3.8 2.7l3.5 2.8l3.5 3l3.5 2.9l3.6 2.6l3.9 2.4l4.1 2.2l4.2 2.2l4 2.4l3.7 3l2.9 3.6l2.2 4.2l1.8 4.4l1.6 4.4l2 4.1l2.6 3.7l3.3 3.4l3.5 3.3l3.4 3.6l2.8 3.9l1.8 4.4l0.7 4.7l-0.2 4.9l-0.5 4.9l-0.2 4.7l0.7 4.5l1.6 4.4l2.5 4.3l2.6 4.4l2 4.6l0.8 4.8l-0.7 4.8l-1.9 4.6l-2.6 4.5l-2.5 4.3l-1.8 4.3l-0.5 4.5l0.6 4.8l1.2 5.1l1.1 5.3l0.2 5.1l-1.4 4.7l-3.1 3.9l-4.2 3.3l-4.6 2.9l-4.1 3l-2.9 3.5l-1.6 4.4l-0.6 5.2l-0.2 5.7l-0.7 5.6l-1.9 4.8l-3.5 3.5l-5 2l-5.8 0.7l-5.8 0.5l-4.9 1.1l-3.6 2.8l-2.3 4.6l-1.7 6l-1.9 6.2l-2.9 5l-4.3 2.7l-5.4 0.3l-6 -1.6l-5.9 -2.3l-5.4 -1.5l-4.7 0.1l-4.2 2.1l-3.9 3.5l-4 3.9l-4.3 3.2l-4.7 1.8l-4.9 -0.1l-4.9 -1.7l-4.8 -2.7l-4.6 -2.9l-4.5 -2l-4.4 -0.6l-4.7 0.4l-4.7 0.7l-4.8 0.1l-4.5 -1l-4.2 -2.1l-4 -2.7l-3.8 -2.8l-3.8 -2.6l-3.9 -2.3l-3.9 -2.2l-3.9 -2.2l-3.9 -2.1l-3.8 -2.2l-3.9 -2.3l-3.7 -2.3l-3.7 -2.5l-3.6 -2.7l-3.4 -2.9l-3.2 -3.1l-3.1 -3.2l-3.1 -3.2l-3.2 -3.2l-3.3 -3.1l-3.3 -3.2l-3.2 -3.3l-2.8 -3.6l-2.2 -4l-1.8 -4.2l-1.6 -4.3l-1.4 -4.3l-1.5 -4.3l-1.7 -4.1l-2.3 -4l-2.7 -4l-2.8 -4l-2.6 -4.1l-1.7 -4.5l-0.4 -4.7l0.8 -4.8l1.4 -4.8l1.4 -4.7l0.6 -4.5l-0.6 -4.5l-1.5 -4.7l-2 -4.8l-1.7 -5l-0.8 -5l0.8 -4.7l2.5 -4.4l3.6 -3.9l3.9 -3.7l3.2 -3.7l1.8 -4.2l0.1 -4.9l-0.9 -5.5l-1.1 -5.9l0 -5.6l1.9 -4.6l3.8 -3.4l5.3 -2.2l5.7 -1.7l5.2 -1.7l4 -2.6l2.6 -3.7l1.6 -4.8l1.4 -5.4l1.9 -5.2l2.8 -4.1l4 -2.8l5 -1.3l5.5 -0.3l5.4 0l5 -0.5l4.2 -1.6l3.7 -3l3.4 -3.7l3.6 -3.6l4 -2.8l4.6 -1.4l4.8 -0.1l5 0.7l4.9 1l4.7 0.8l4.6 0.1l4.5 -0.4l4.5 -0.9l4.5 -1.1zM200 64.2l4.8 -1l4.8 -0.3l4.8 0.4l4.6 1.2l4.6 1.8l4.4 1.9l4.4 1.8l4.4 1.5l4.6 1.2l4.6 1l4.6 1l4.6 1.4l4.3 1.8l4.2 2.3l3.9 2.7l3.7 3l3.6 3l3.6 3l3.8 2.8l4 2.5l4.2 2.3l4.3 2.3l4.2 2.6l3.8 3.1l3 3.7l2.4 4.3l1.8 4.6l1.7 4.5l2.1 4.3l2.8 3.8l3.3 3.5l3.6 3.5l3.5 3.8l2.8 4l1.9 4.6l0.7 4.9l-0.1 5.1l-0.4 5l-0.2 4.9l0.7 4.7l1.7 4.5l2.5 4.4l2.6 4.7l2 4.8l0.8 4.9l-0.7 4.9l-2 4.8l-2.5 4.7l-2.6 4.5l-1.7 4.5l-0.6 4.6l0.5 5l1.2 5.3l1.1 5.5l0.1 5.3l-1.5 4.8l-3.1 4.1l-4.3 3.4l-4.7 3l-4.2 3.2l-2.9 3.7l-1.7 4.5l-0.7 5.3l-0.4 5.9l-0.8 5.7l-2 5l-3.6 3.6l-5.1 2.1l-5.9 0.9l-6 0.5l-5 1.3l-3.7 2.9l-2.5 4.7l-1.8 6.1l-2.1 6.3l-3.1 5l-4.4 2.8l-5.5 0.4l-6.2 -1.6l-6.1 -2.2l-5.6 -1.5l-4.8 0.2l-4.4 2.1l-4 3.6l-4.2 3.9l-4.5 3.3l-4.9 1.8l-5 -0.1l-5.1 -1.7l-5 -2.7l-4.8 -2.9l-4.6 -2l-4.7 -0.7l-4.8 0.5l-4.9 0.7l-4.9 0l-4.7 -1.1l-4.4 -2.1l-4.1 -2.8l-4 -2.8l-4 -2.7l-4 -2.4l-4.1 -2.2l-4 -2.3l-4.1 -2.2l-4 -2.3l-4 -2.3l-3.9 -2.5l-3.8 -2.6l-3.7 -2.8l-3.5 -3l-3.4 -3.2l-3.2 -3.3l-3.3 -3.4l-3.2 -3.3l-3.4 -3.2l-3.5 -3.3l-3.2 -3.5l-2.9 -3.8l-2.3 -4.1l-1.9 -4.3l-1.7 -4.5l-1.4 -4.5l-1.6 -4.4l-1.8 -4.3l-2.3 -4.2l-2.8 -4.1l-2.9 -4.1l-2.6 -4.4l-1.7 -4.6l-0.5 -4.9l0.8 -5l1.5 -5l1.3 -4.8l0.6 -4.7l-0.6 -4.7l-1.5 -4.8l-2 -5.1l-1.7 -5.1l-0.7 -5.1l0.8 -5l2.5 -4.5l3.6 -4.1l4 -3.8l3.3 -3.9l1.9 -4.3l0.2 -5.1l-0.9 -5.7l-1 -6.1l0.1 -5.7l2 -4.7l3.9 -3.6l5.3 -2.4l5.9 -1.7l5.2 -1.9l4.1 -2.7l2.8 -3.9l1.8 -4.9l1.5 -5.5l2 -5.3l2.9 -4.3l4.2 -2.8l5.1 -1.4l5.6 -0.4l5.6 -0.1l5.1 -0.6l4.4 -1.7l3.8 -3l3.6 -3.8l3.8 -3.7l4.2 -2.9l4.7 -1.4l5 -0.2l5.2 0.7l5 1l4.9 0.7l4.8 0.2l4.6 -0.5l4.7 -0.9l4.7 -1.1z" fill="none" stroke="#FF6F42" stroke-width="2.6" opacity="1"></path><path d="M200 54.2l7.7 -0.3l7.6 0.3l7.6 1.1l7.5 1.8l7.2 2.4l7.1 2.8l7 3l6.9 3.1l6.8 3.3l6.7 3.4l6.7 3.5l6.6 3.9l6.4 4.2l6.1 4.6l5.7 5.1l5.2 5.6l4.7 6.1l4.3 6.3l4.2 6.4l4.2 6.4l4.2 6.4l4.1 6.5l3.9 6.8l3.4 7l2.5 7.4l1.5 7.7l0.6 7.8l0 7.8l-0.2 7.7l-0.1 7.7l0.2 7.7l0.3 7.7l0.4 7.9l-0.1 7.9l-0.9 7.9l-2 7.7l-3.2 7.2l-4.2 6.8l-4.6 6.5l-4.7 6.2l-4.3 6.4l-3.8 6.7l-3.5 7.1l-3.6 7.3l-3.9 7.2l-4.8 6.6l-5.9 5.6l-7 4.1l-7.7 2.9l-7.9 2.3l-7.7 2.2l-7.2 2.9l-6.9 3.7l-6.8 4l-7.1 3.8l-7.5 3l-7.8 1.7l-8 0.4l-8 -0.6l-7.9 -1.4l-7.7 -1.8l-7.6 -1.8l-7.5 -1.6l-7.5 -1.6l-7.4 -2l-7.1 -2.8l-6.8 -3.4l-6.6 -3.7l-6.5 -3.7l-6.4 -3.8l-6.4 -3.9l-6.2 -4.1l-6 -4.4l-5.8 -4.7l-5.7 -4.9l-5.6 -5.1l-5.3 -5.3l-5.1 -5.7l-4.5 -6l-4 -6.5l-3.5 -6.8l-3.1 -6.9l-2.9 -7l-2.5 -7.1l-2.5 -7.2l-2.6 -7.3l-2.6 -7.3l-2.4 -7.5l-1.8 -7.7l-0.7 -7.8l0.5 -7.9l1.3 -7.7l2 -7.6l2.4 -7.4l2.3 -7.4l2 -7.4l1.5 -7.7l1.2 -7.9l1.6 -8l2.5 -7.8l3.9 -7.1l5.2 -6.1l6.1 -5.4l6.7 -4.7l6.6 -4.4l6.2 -4.7l5.8 -5l5.6 -5.4l5.6 -5.6l5.9 -5.4l6.5 -4.6l7.2 -3.3l7.8 -2l7.9 -1l7.9 -0.6l7.8 -0.6l7.6 -0.7l7.5 -0.9l7.6 -0.8l7.6 -0.7zM200 49.2l7.9 -0.3l7.9 0.3l7.9 1.2l7.7 1.8l7.5 2.5l7.4 2.9l7.2 3l7.1 3.2l7.1 3.4l6.9 3.5l6.9 3.8l6.8 3.9l6.6 4.4l6.4 4.7l5.9 5.3l5.3 5.9l4.9 6.3l4.4 6.5l4.4 6.6l4.3 6.6l4.3 6.6l4.3 6.8l4 7l3.4 7.3l2.6 7.7l1.6 7.9l0.7 8l0 8.1l-0.2 8l-0.1 7.9l0.1 7.9l0.4 8l0.3 8.2l-0.1 8.2l-1 8.1l-2.1 7.9l-3.3 7.5l-4.2 7.1l-4.8 6.6l-4.7 6.5l-4.5 6.6l-4 6.9l-3.7 7.3l-3.6 7.5l-4.2 7.4l-4.9 6.9l-6.2 5.7l-7.2 4.3l-7.9 3l-8.1 2.4l-7.9 2.4l-7.4 3l-7.2 3.7l-7.1 4.2l-7.3 3.9l-7.7 3l-8.1 1.7l-8.3 0.5l-8.2 -0.7l-8.2 -1.3l-8 -1.8l-7.8 -1.9l-7.8 -1.6l-7.8 -1.6l-7.6 -2.1l-7.3 -2.8l-7.1 -3.5l-6.8 -3.8l-6.8 -3.9l-6.6 -3.9l-6.6 -4l-6.4 -4.3l-6.2 -4.5l-6.1 -4.9l-5.9 -5l-5.7 -5.3l-5.5 -5.6l-5.2 -5.8l-4.7 -6.3l-4.1 -6.7l-3.6 -7l-3.3 -7.1l-2.9 -7.3l-2.7 -7.4l-2.5 -7.4l-2.6 -7.5l-2.7 -7.6l-2.5 -7.7l-1.8 -8l-0.7 -8.1l0.5 -8.1l1.3 -8l2.1 -7.9l2.4 -7.7l2.4 -7.6l2.1 -7.7l1.5 -7.9l1.4 -8.2l1.6 -8.2l2.7 -8l4 -7.3l5.3 -6.4l6.4 -5.5l6.8 -4.9l6.7 -4.7l6.4 -4.8l6.1 -5.2l5.7 -5.6l5.9 -5.7l6.1 -5.5l6.8 -4.7l7.4 -3.4l8 -2.1l8.2 -1.2l8.1 -0.6l8 -0.7l7.9 -0.8l7.8 -0.8l7.8 -0.9l7.9 -0.7zM200 44.2l8.2 -0.3l8.2 0.3l8.1 1.2l7.9 2l7.8 2.5l7.6 2.9l7.5 3.2l7.4 3.3l7.2 3.4l7.2 3.7l7.2 3.9l7 4.1l6.8 4.5l6.5 4.9l6.1 5.5l5.5 6l5.1 6.5l4.6 6.7l4.5 6.8l4.4 6.9l4.5 6.8l4.4 7l4.1 7.3l3.5 7.5l2.6 8l1.7 8.1l0.7 8.3l0.1 8.4l-0.2 8.2l-0.1 8.2l0.1 8.2l0.4 8.3l0.2 8.3l-0.1 8.5l-1.1 8.4l-2.1 8.2l-3.4 7.7l-4.3 7.3l-4.9 6.9l-4.9 6.7l-4.6 6.8l-4.1 7.2l-3.9 7.4l-3.8 7.8l-4.3 7.6l-5.2 7l-6.3 5.9l-7.4 4.4l-8.2 3.2l-8.3 2.5l-8.1 2.5l-7.7 3.1l-7.4 3.9l-7.3 4.2l-7.6 4l-8 3.1l-8.3 1.8l-8.5 0.4l-8.6 -0.6l-8.4 -1.3l-8.3 -1.8l-8.1 -1.9l-8 -1.6l-8 -1.7l-7.9 -2.2l-7.6 -2.9l-7.3 -3.5l-7.1 -3.9l-6.9 -4l-6.9 -4l-6.8 -4.2l-6.6 -4.4l-6.5 -4.8l-6.2 -5l-6.1 -5.2l-5.9 -5.5l-5.7 -5.7l-5.4 -6.1l-4.8 -6.5l-4.3 -6.9l-3.7 -7.2l-3.4 -7.4l-3 -7.5l-2.7 -7.7l-2.7 -7.6l-2.6 -7.8l-2.7 -7.8l-2.6 -8l-1.8 -8.2l-0.7 -8.4l0.5 -8.4l1.3 -8.3l2.1 -8.1l2.5 -7.9l2.5 -7.9l2.1 -7.9l1.7 -8.2l1.4 -8.4l1.8 -8.5l2.8 -8.2l4.1 -7.5l5.5 -6.6l6.5 -5.8l6.9 -5l7 -4.9l6.6 -5l6.2 -5.4l6 -5.7l6 -5.9l6.4 -5.6l7 -4.9l7.7 -3.5l8.2 -2.2l8.4 -1.2l8.4 -0.8l8.3 -0.7l8.1 -0.8l8.1 -0.9l8.1 -0.9l8.1 -0.7z" fill="none" stroke="#9CD0F5" stroke-width="2.6" opacity="1"></path><path d="M200 34.2l5.8 -0.7l5.8 -0.1l5.8 0.8l5.7 1.4l5.6 1.8l5.5 1.7l5.5 1.5l5.6 1.3l5.7 1.2l5.6 1.4l5.4 1.9l5.3 2.5l5 2.9l4.9 3.1l4.8 3.1l4.8 3l5 2.9l5.1 2.8l5 2.8l4.9 3.2l4.5 3.7l4.1 4.1l3.6 4.6l3.6 4.5l3.7 4.4l4.2 4.1l4.4 3.9l4.4 4l3.8 4.6l2.9 5.1l2 5.6l1.6 5.8l1.6 5.6l2 5.4l2.8 5.1l3.2 5.1l3.2 5.1l2.4 5.5l1.2 5.8l0.1 6l-0.5 6l-0.5 6l0.2 5.7l1.2 5.8l1.7 5.8l1.5 5.9l0.6 6l-0.7 5.9l-1.9 5.8l-2.7 5.5l-2.4 5.5l-1.6 5.5l-0.5 5.9l0.2 6.2l0.1 6.3l-1.1 6l-2.5 5.5l-4 4.7l-4.6 4.3l-4.3 4.3l-3.4 4.8l-2.2 5.5l-1.5 6.1l-1.6 6.2l-2.6 5.7l-4 4.5l-5.4 3.3l-6 2.4l-5.7 2.4l-4.7 3.5l-3.5 5l-2.9 6.1l-3 6.2l-4.2 4.8l-5.5 2.7l-6.7 0.7l-6.9 -0.4l-6.4 0.1l-5.6 1.7l-4.9 3.5l-4.8 4.5l-5 4.1l-5.6 2.5l-6.1 0.6l-6.4 -1.1l-6.2 -1.8l-6.1 -1.2l-5.8 0.1l-5.8 1.4l-5.8 2.2l-6 1.9l-6 0.4l-5.9 -1.5l-5.6 -2.8l-5.5 -3.1l-5.4 -2.6l-5.5 -1.8l-5.5 -1.6l-5.5 -1.7l-5.3 -2.1l-5.1 -2.7l-5 -2.8l-5 -2.9l-4.9 -2.9l-4.8 -2.8l-4.9 -2.9l-4.8 -3l-4.8 -3.1l-4.7 -3.2l-4.6 -3.3l-4.5 -3.6l-4.2 -3.8l-4 -4l-3.9 -4.2l-3.8 -4.2l-3.9 -4.3l-3.9 -4.2l-3.8 -4.3l-3.4 -4.7l-2.9 -5l-2.5 -5.2l-2.2 -5.3l-2.2 -5.3l-2.2 -5.3l-2.6 -5.1l-2.9 -5.2l-3 -5.1l-2.5 -5.4l-1.7 -5.7l-0.5 -5.8l0.2 -6l0.3 -5.9l-0.4 -5.7l-1.2 -5.8l-1.7 -5.8l-1.6 -5.9l-0.6 -6l0.6 -5.9l1.9 -5.8l2.6 -5.5l2.5 -5.5l1.6 -5.6l0.3 -5.9l-0.6 -6.4l-0.5 -6.5l0.7 -6.2l2.5 -5.5l4.3 -4.6l5.1 -4.1l4.7 -4.1l3.5 -4.8l2 -5.6l1.3 -6.3l1.6 -6.3l2.9 -5.4l4.5 -4.2l5.7 -2.9l6 -2.3l5.6 -2.6l4.7 -3.5l3.8 -4.5l3.5 -5.2l3.7 -5.1l4.4 -4.2l5.4 -2.8l6.1 -1.3l6.3 -0.6l6 -0.9l5.5 -1.9l5.2 -2.8l5 -3.2l5.3 -2.8l5.7 -1.7l5.9 -0.6l6.1 0.3l5.9 0.4l5.9 0.3l5.7 -0.2l5.7 -0.7l5.8 -0.9zM200 29.2l6 -0.7l6 -0.1l6 0.8l5.8 1.5l5.7 1.8l5.7 1.8l5.7 1.5l5.8 1.3l5.8 1.2l5.8 1.5l5.6 2l5.4 2.5l5.2 3l5 3.2l5 3.2l5 3.1l5.1 2.9l5.2 2.9l5.2 3l5 3.3l4.7 3.7l4.1 4.3l3.8 4.7l3.7 4.7l3.8 4.5l4.3 4.2l4.6 4l4.5 4.2l3.9 4.7l2.9 5.3l2.1 5.7l1.7 6l1.6 5.8l2.2 5.5l2.8 5.3l3.3 5.2l3.2 5.4l2.4 5.6l1.3 6l0.2 6.1l-0.6 6.2l-0.5 6.1l0.3 6l1.2 5.9l1.7 6l1.5 6.1l0.6 6.2l-0.7 6.1l-2 5.9l-2.6 5.7l-2.5 5.6l-1.6 5.8l-0.6 6l0.2 6.4l0 6.4l-1.1 6.2l-2.7 5.6l-4 4.9l-4.7 4.4l-4.4 4.5l-3.4 4.9l-2.3 5.7l-1.6 6.2l-1.8 6.4l-2.7 5.8l-4.1 4.7l-5.5 3.3l-6.1 2.6l-5.9 2.6l-4.8 3.5l-3.7 5.1l-2.9 6.2l-3.2 6.3l-4.3 5l-5.7 2.8l-6.8 0.7l-7.1 -0.3l-6.6 0.2l-5.8 1.8l-5 3.5l-4.9 4.6l-5.2 4.1l-5.8 2.6l-6.3 0.6l-6.5 -1.1l-6.4 -1.7l-6.3 -1.2l-6 0.1l-5.9 1.4l-6 2.2l-6.2 1.9l-6.2 0.4l-6 -1.5l-5.8 -2.8l-5.6 -3.2l-5.6 -2.6l-5.7 -1.9l-5.7 -1.6l-5.6 -1.7l-5.5 -2.2l-5.3 -2.7l-5.2 -2.9l-5.1 -3l-5 -2.9l-5 -3l-5.1 -3l-4.9 -3.1l-4.9 -3.1l-4.9 -3.3l-4.7 -3.5l-4.6 -3.6l-4.4 -4l-4.1 -4.1l-4 -4.4l-3.9 -4.3l-4 -4.4l-4 -4.3l-3.9 -4.6l-3.5 -4.7l-3.1 -5.2l-2.5 -5.3l-2.3 -5.5l-2.2 -5.5l-2.4 -5.4l-2.6 -5.3l-3 -5.3l-3 -5.4l-2.6 -5.5l-1.6 -5.8l-0.7 -6.1l0.2 -6.1l0.3 -6l-0.3 -6l-1.3 -5.9l-1.7 -6l-1.5 -6.1l-0.7 -6.2l0.6 -6.1l2 -5.9l2.6 -5.7l2.5 -5.6l1.6 -5.8l0.4 -6.1l-0.5 -6.5l-0.5 -6.7l0.8 -6.3l2.6 -5.7l4.3 -4.8l5.2 -4.3l4.8 -4.2l3.5 -4.9l2.1 -5.8l1.4 -6.4l1.8 -6.5l3 -5.5l4.6 -4.3l5.8 -3.1l6.1 -2.4l5.8 -2.7l4.8 -3.6l4 -4.7l3.5 -5.3l3.9 -5.2l4.6 -4.3l5.5 -2.8l6.2 -1.4l6.5 -0.7l6.2 -1l5.7 -1.9l5.3 -2.9l5.2 -3.3l5.5 -2.8l5.8 -1.8l6.1 -0.6l6.2 0.2l6.1 0.5l6 0.2l6 -0.2l5.9 -0.7l5.9 -0.9zM200 24.2l6.2 -0.7l6.1 0l6.2 0.7l6 1.5l5.9 1.8l5.9 1.9l5.9 1.5l5.9 1.4l6 1.3l5.9 1.5l5.8 2.1l5.6 2.5l5.3 3.1l5.2 3.3l5.1 3.3l5.1 3.2l5.3 3l5.4 3l5.3 3l5.2 3.4l4.7 3.9l4.3 4.4l3.9 4.8l3.8 4.8l4 4.7l4.3 4.3l4.7 4.2l4.6 4.3l4 4.9l3.1 5.4l2.2 5.9l1.7 6.1l1.7 5.9l2.2 5.7l2.9 5.5l3.3 5.4l3.3 5.5l2.5 5.8l1.3 6.1l0.2 6.4l-0.5 6.3l-0.5 6.3l0.3 6.1l1.2 6.1l1.7 6.2l1.5 6.3l0.6 6.3l-0.7 6.3l-2 6.1l-2.7 5.8l-2.5 5.8l-1.7 6l-0.6 6.2l0.1 6.5l0 6.6l-1.2 6.4l-2.7 5.7l-4.1 5.1l-4.8 4.6l-4.5 4.6l-3.5 5.1l-2.4 5.8l-1.7 6.4l-1.8 6.5l-2.8 5.9l-4.3 4.8l-5.6 3.5l-6.3 2.7l-5.9 2.7l-5 3.7l-3.8 5.2l-3.1 6.3l-3.3 6.4l-4.5 5l-5.8 2.9l-7 0.8l-7.2 -0.2l-6.8 0.2l-5.9 1.9l-5.2 3.6l-5.1 4.6l-5.3 4.2l-6 2.7l-6.4 0.5l-6.7 -1l-6.6 -1.7l-6.4 -1.1l-6.2 0.1l-6.1 1.4l-6.2 2.2l-6.3 1.9l-6.4 0.4l-6.2 -1.5l-6 -2.9l-5.8 -3.1l-5.8 -2.7l-5.8 -1.9l-5.9 -1.7l-5.8 -1.8l-5.6 -2.3l-5.5 -2.7l-5.3 -3l-5.3 -3l-5.2 -3l-5.1 -3.1l-5.2 -3l-5.1 -3.2l-5.1 -3.3l-4.9 -3.4l-4.9 -3.5l-4.7 -3.8l-4.6 -4.1l-4.2 -4.3l-4.1 -4.4l-4.1 -4.5l-4.1 -4.5l-4.1 -4.5l-4 -4.7l-3.6 -4.9l-3.1 -5.3l-2.6 -5.5l-2.4 -5.6l-2.3 -5.7l-2.4 -5.5l-2.7 -5.5l-3 -5.5l-3.1 -5.5l-2.6 -5.7l-1.7 -6l-0.7 -6.2l0.2 -6.3l0.2 -6.2l-0.3 -6.1l-1.2 -6.1l-1.8 -6.2l-1.5 -6.3l-0.7 -6.3l0.7 -6.3l1.9 -6.1l2.7 -5.9l2.5 -5.8l1.7 -5.9l0.4 -6.3l-0.5 -6.7l-0.4 -6.8l0.8 -6.5l2.7 -5.9l4.4 -4.9l5.3 -4.4l4.9 -4.4l3.6 -5.1l2.2 -5.9l1.5 -6.6l1.8 -6.5l3.1 -5.8l4.7 -4.4l6 -3.2l6.3 -2.5l5.8 -2.8l5 -3.7l4.1 -4.8l3.7 -5.4l4 -5.3l4.7 -4.4l5.7 -2.9l6.4 -1.5l6.6 -0.8l6.3 -1.1l5.9 -1.9l5.4 -3l5.4 -3.3l5.7 -2.9l6 -1.8l6.3 -0.7l6.3 0.2l6.3 0.4l6.2 0.2l6.1 -0.2l6.1 -0.7l6.1 -0.9z" fill="none" stroke="#CDBDF7" stroke-width="2.6" opacity="1"></path></g><circle cx="200" cy="200" r="48" fill="#FF6F42"></circle><circle cx="200" cy="200" r="6" fill="#1B0F14"></circle></g><text x="200" y="184" text-anchor="middle" font-size="12" font-weight="500" fill="#1B0F14" data-year>2026</text><text class="hero__word" id="word" x="200" y="224" text-anchor="middle" font-size="15.3" font-weight="700" letter-spacing="-.4" fill="#1B0F14">Your word</text></svg>
+      <a class="btn" href="review.html?sample"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"></path></svg>Play a sample year</a>
+    </div>
+  </main>
+</div>
+
+<section class="part dark">
+  <div class="say"><h2>Drag a month. Watch the record change.</h2><p>Your months shape the pictures and the music: loud where the year was good, quiet where it was hard.</p><div id="bars"></div></div>
+  <svg class="year" id="year" viewBox="-174 -174 348 348" role="img" aria-label="A record whose grooves follow the twelve months"><circle r="159" fill="#33222A"></circle><path class="groove" d="M0 -38.9L3.4 -38.7L6.7 -38.1L10 -37.3L13.1 -36.1L16.2 -34.7L19.1 -33.1L22 -31.4L24.8 -29.5L27.5 -27.5L30 -25.2L32.3 -22.6L34.2 -19.8L35.8 -16.7L37.3 -13.6L38.5 -10.3L39.4 -6.9L39.9 -3.5L40.1 0L40 3.5L39.7 7L39.1 10.5L38.1 13.9L36.9 17.2L35.3 20.4L33.4 23.4L31.4 26.4L29.2 29.2L26.8 31.9L24 34.3L21 36.4L17.7 38L14.3 39.2L10.7 40L7.1 40.4L3.6 40.7L0 40.7L-3.5 40.3L-6.9 39.2L-10.1 37.6L-13 35.7L-15.8 33.8L-18.5 32.1L-21.3 30.4L-24 28.6L-26.6 26.6L-29.1 24.4L-31.3 21.9L-33.1 19.1L-34.8 16.2L-36.4 13.2L-37.9 10.1L-39.1 6.9L-39.8 3.5L-40.1 0L-40.1 -3.5L-39.8 -7L-39.4 -10.5L-38.6 -14L-37.4 -17.4L-35.8 -20.7L-33.8 -23.7L-31.6 -26.5L-29 -29L-26.3 -31.3L-23.4 -33.4L-20.4 -35.3L-17.2 -36.8L-13.8 -37.8L-10.3 -38.5L-6.8 -38.7L-3.4 -38.9z" stroke="#FFB51F"></path><path class="groove" d="M0 -43.8L3.8 -43.5L7.5 -42.8L11.2 -41.7L14.6 -40.2L18 -38.6L21.3 -36.8L24.5 -35L27.7 -33L30.9 -30.9L34 -28.5L36.7 -25.7L39 -22.5L40.9 -19.1L42.6 -15.5L44.1 -11.8L45.2 -8L46 -4L46.2 0L46.1 4L45.8 8.1L45.3 12.1L44.3 16.1L43 20L41.1 23.7L39 27.3L36.8 30.9L34.5 34.5L31.7 37.8L28.6 40.8L25 43.3L21 45.1L16.9 46.4L12.6 47.1L8.4 47.4L4.2 47.5L0 47.5L-4.1 46.8L-7.9 44.9L-11.3 42.3L-14.3 39.4L-17.1 36.7L-20 34.7L-23.1 32.9L-26.1 31.1L-29.2 29.2L-32.1 26.9L-34.7 24.3L-36.8 21.3L-38.8 18.1L-40.8 14.9L-42.9 11.5L-44.6 7.9L-45.8 4L-46.2 0L-46.2 -4L-46.1 -8.1L-45.9 -12.3L-45.2 -16.5L-44 -20.5L-42.2 -24.4L-39.8 -27.9L-37.1 -31.1L-34 -34L-30.7 -36.6L-27.3 -39L-23.7 -41.1L-20 -42.8L-15.9 -43.7L-11.8 -44.1L-7.8 -44L-3.8 -43.8z" stroke="#FFB51F"></path><path class="groove" d="M0 -48.6L4.2 -48.3L8.4 -47.4L12.3 -46.1L16.2 -44.4L19.8 -42.5L23.4 -40.5L27 -38.5L30.7 -36.5L34.4 -34.4L38 -31.9L41.2 -28.8L43.7 -25.3L45.9 -21.4L47.9 -17.4L49.7 -13.3L51.1 -9L52 -4.6L52.4 0L52.3 4.6L52 9.2L51.5 13.8L50.5 18.4L49 22.9L47 27.1L44.6 31.2L42.2 35.4L39.7 39.7L36.6 43.7L33.1 47.3L29 50.2L24.4 52.3L19.5 53.6L14.5 54.2L9.6 54.3L4.7 54.3L0 54.2L-4.7 53.3L-8.9 50.6L-12.6 47L-15.7 43.1L-18.5 39.7L-21.5 37.3L-24.8 35.5L-28.3 33.7L-31.8 31.8L-35.1 29.5L-38.1 26.7L-40.5 23.4L-42.7 19.9L-45.3 16.5L-47.9 12.8L-50.2 8.8L-51.8 4.5L-52.4 0L-52.4 -4.6L-52.5 -9.3L-52.4 -14L-51.8 -18.9L-50.6 -23.6L-48.6 -28L-45.8 -32.1L-42.6 -35.7L-39 -39L-35.2 -41.9L-31.2 -44.5L-27.1 -47L-22.8 -48.8L-18.1 -49.6L-13.3 -49.7L-8.7 -49.3L-4.3 -48.8z" stroke="#A85C7E"></path><path class="groove" d="M0 -53.5L4.7 -53.2L9.2 -52.1L13.5 -50.5L17.7 -48.5L21.6 -46.4L25.5 -44.2L29.5 -42.1L33.6 -40L37.8 -37.8L41.9 -35.2L45.6 -31.9L48.5 -28L50.9 -23.7L53.2 -19.4L55.3 -14.8L57 -10L58.1 -5.1L58.5 0L58.4 5.1L58.2 10.3L57.7 15.5L56.7 20.6L55.1 25.7L52.8 30.5L50.2 35.2L47.6 40L44.9 44.9L41.6 49.5L37.6 53.7L33 57.1L27.7 59.4L22.1 60.8L16.4 61.3L10.8 61.3L5.3 61.1L0 61L-5.2 59.7L-9.9 56.4L-13.9 51.7L-17 46.8L-19.9 42.7L-23 39.9L-26.6 38L-30.4 36.2L-34.3 34.3L-38.1 32L-41.5 29.1L-44.2 25.5L-46.7 21.8L-49.7 18.1L-52.9 14.2L-55.8 9.8L-57.8 5.1L-58.5 0L-58.6 -5.1L-58.8 -10.4L-58.9 -15.8L-58.4 -21.3L-57.2 -26.7L-54.9 -31.7L-51.8 -36.3L-48.1 -40.4L-44 -44L-39.6 -47.2L-35.1 -50.1L-30.5 -52.8L-25.6 -54.8L-20.2 -55.5L-14.8 -55.3L-9.6 -54.5L-4.7 -53.8z" stroke="#A85C7E"></path><path class="groove" d="M0 -58.4L5.1 -58L10 -56.7L14.7 -54.9L19.2 -52.7L23.5 -50.3L27.6 -47.9L32 -45.6L36.5 -43.5L41.3 -41.3L45.9 -38.5L50 -35L53.3 -30.8L55.9 -26.1L58.5 -21.3L60.9 -16.3L62.9 -11.1L64.1 -5.6L64.6 0L64.6 5.6L64.4 11.4L63.9 17.1L62.9 22.9L61.2 28.5L58.6 33.8L55.8 39.1L53 44.5L50.1 50.1L46.5 55.4L42.1 60.2L36.9 64L31.1 66.6L24.7 68L18.3 68.4L12 68.2L5.9 67.9L0 67.7L-5.8 66.2L-10.9 62.1L-15.1 56.4L-18.4 50.5L-21.3 45.6L-24.6 42.5L-28.4 40.6L-32.6 38.8L-36.9 36.9L-41.2 34.5L-45 31.5L-47.9 27.7L-50.7 23.6L-54.1 19.7L-57.9 15.5L-61.3 10.8L-63.7 5.6L-64.6 0L-64.8 -5.7L-65.1 -11.5L-65.4 -17.5L-65.1 -23.7L-63.8 -29.7L-61.3 -35.4L-57.8 -40.5L-53.6 -45L-49 -49L-44 -52.5L-39 -55.6L-33.9 -58.6L-28.3 -60.8L-22.4 -61.4L-16.3 -60.9L-10.5 -59.8L-5.1 -58.8z" stroke="#FFB9CC"></path><path class="groove" d="M0 -63.3L5.5 -62.8L10.8 -61.4L15.9 -59.3L20.7 -56.8L25.3 -54.2L29.8 -51.6L34.4 -49.2L39.5 -47.1L44.7 -44.7L49.9 -41.9L54.5 -38.1L58 -33.5L60.9 -28.4L63.8 -23.2L66.5 -17.8L68.7 -12.1L70.2 -6.1L70.7 0L70.7 6.2L70.6 12.4L70.1 18.8L69.1 25.1L67.2 31.4L64.5 37.2L61.4 43L58.4 49L55.3 55.3L51.4 61.3L46.7 66.7L40.9 70.9L34.4 73.8L27.4 75.2L20.2 75.5L13.2 75.1L6.5 74.7L0 74.4L-6.4 72.7L-12 67.8L-16.4 61.1L-19.7 54.2L-22.7 48.6L-26.1 45.1L-30.2 43.1L-34.7 41.4L-39.5 39.5L-44.2 37.1L-48.4 33.9L-51.6 29.8L-54.7 25.5L-58.6 21.3L-62.9 16.9L-66.9 11.8L-69.7 6.1L-70.7 0L-70.9 -6.2L-71.5 -12.6L-71.9 -19.3L-71.7 -26.1L-70.4 -32.8L-67.7 -39.1L-63.8 -44.7L-59.2 -49.6L-54 -54L-48.4 -57.7L-42.8 -61.2L-37.2 -64.5L-31.1 -66.8L-24.5 -67.3L-17.8 -66.5L-11.5 -65.1L-5.6 -63.8z" stroke="#FFB9CC"></path><path class="groove" d="M0 -68.2L5.9 -67.6L11.6 -66.1L17.1 -63.7L22.2 -61L27.1 -58.1L31.9 -55.3L36.9 -52.8L42.4 -50.6L48.2 -48.2L53.9 -45.2L58.9 -41.3L62.8 -36.3L66 -30.8L69.1 -25.2L72.1 -19.3L74.6 -13.2L76.3 -6.7L76.8 0L76.8 6.7L76.7 13.5L76.3 20.4L75.3 27.4L73.3 34.2L70.3 40.6L67 46.9L63.8 53.6L60.5 60.5L56.4 67.2L51.2 73.1L44.9 77.8L37.7 80.9L30 82.4L22.1 82.6L14.5 82.1L7.1 81.5L0 81.2L-6.9 79.1L-13 73.5L-17.6 65.8L-21.1 57.9L-24 51.6L-27.6 47.8L-32 45.6L-36.8 43.9L-42.1 42.1L-47.2 39.6L-51.8 36.3L-55.3 31.9L-58.6 27.3L-63 22.9L-67.9 18.2L-72.5 12.8L-75.7 6.6L-76.8 0L-77.1 -6.7L-77.8 -13.7L-78.4 -21L-78.3 -28.5L-77 -35.9L-74.1 -42.8L-69.8 -48.9L-64.7 -54.3L-58.9 -58.9L-52.9 -63L-46.7 -66.7L-40.6 -70.3L-33.9 -72.8L-26.7 -73.2L-19.3 -72.1L-12.4 -70.3L-6 -68.8z" stroke="#FF6F42"></path><path class="groove" d="M0 -73L6.3 -72.4L12.5 -70.7L18.3 -68.2L23.7 -65.1L28.9 -62L34 -59L39.4 -56.3L45.4 -54.1L51.6 -51.6L57.9 -48.5L63.3 -44.4L67.5 -39L71 -33.1L74.5 -27.1L77.7 -20.8L80.5 -14.2L82.3 -7.2L83 0L83 7.3L82.9 14.6L82.5 22.1L81.5 29.6L79.4 37L76.1 44L72.6 50.8L69.3 58.1L65.7 65.7L61.3 73L55.7 79.6L48.9 84.7L41.1 88.1L32.6 89.6L24 89.7L15.7 89L7.7 88.2L0 87.9L-7.5 85.6L-14 79.3L-18.9 70.6L-22.4 61.6L-25.4 54.5L-29.1 50.4L-33.7 48.2L-39 46.5L-44.6 44.6L-50.3 42.2L-55.2 38.7L-59 34L-62.6 29.2L-67.5 24.6L-72.9 19.5L-78 13.8L-81.7 7.1L-83 0L-83.3 -7.3L-84.1 -14.8L-84.9 -22.8L-84.9 -30.9L-83.6 -39L-80.4 -46.4L-75.8 -53.1L-70.2 -58.9L-63.9 -63.9L-57.3 -68.3L-50.6 -72.3L-44 -76.1L-36.7 -78.8L-28.8 -79.1L-20.8 -77.7L-13.3 -75.6L-6.5 -73.8z" stroke="#FF6F42"></path><path class="groove" d="M0 -77.9L6.8 -77.3L13.3 -75.4L19.4 -72.6L25.2 -69.3L30.7 -65.9L36.2 -62.6L41.9 -59.9L48.3 -57.6L55.1 -55.1L61.8 -51.9L67.8 -47.5L72.3 -41.8L76 -35.4L79.8 -29L83.3 -22.3L86.4 -15.2L88.4 -7.7L89.1 0L89.1 7.8L89.1 15.7L88.7 23.8L87.6 31.9L85.5 39.8L82 47.3L78.2 54.7L74.7 62.6L70.9 70.9L66.2 78.9L60.3 86.1L52.9 91.6L44.4 95.2L35.2 96.8L25.9 96.8L16.9 96L8.3 95L0 94.7L-8.1 92.1L-15 85L-20.2 75.3L-23.8 65.4L-26.8 57.5L-30.6 53L-35.5 50.7L-41.1 49L-47.2 47.2L-53.3 44.7L-58.6 41.1L-62.6 36.2L-66.6 31L-71.9 26.2L-78 20.9L-83.6 14.7L-87.6 7.7L-89.1 0L-89.5 -7.8L-90.5 -16L-91.4 -24.5L-91.6 -33.3L-90.2 -42L-86.8 -50.1L-81.8 -57.3L-75.7 -63.5L-68.9 -68.9L-61.7 -73.6L-54.5 -77.8L-47.3 -82L-39.5 -84.8L-30.9 -85L-22.3 -83.3L-14.3 -80.9L-6.9 -78.7z" stroke="#9CD0F5"></path><path class="groove" d="M0 -82.8L7.2 -82.1L14.1 -80L20.6 -77L26.7 -73.4L32.5 -69.8L38.3 -66.3L44.4 -63.4L51.2 -61.1L58.5 -58.5L65.8 -55.2L72.2 -50.6L77.1 -44.5L81 -37.8L85.1 -31L89 -23.8L92.2 -16.3L94.4 -8.3L95.2 0L95.3 8.3L95.3 16.8L95 25.4L93.8 34.2L91.5 42.7L87.8 50.7L83.7 58.6L80.1 67.2L76.1 76.1L71.2 84.8L64.8 92.5L56.9 98.6L47.7 102.4L37.9 104L27.8 103.9L18.1 102.9L8.9 101.8L0 101.4L-8.6 98.5L-16 90.7L-21.4 80L-25.1 69.1L-28.2 60.4L-32.1 55.6L-37.3 53.3L-43.3 51.6L-49.8 49.8L-56.3 47.2L-62.1 43.5L-66.3 38.3L-70.6 32.9L-76.4 27.8L-83 22.2L-89.2 15.7L-93.6 8.2L-95.2 0L-95.7 -8.4L-96.8 -17.1L-97.9 -26.2L-98.2 -35.7L-96.8 -45.1L-93.2 -53.8L-87.8 -61.5L-81.2 -68.2L-73.9 -73.9L-66.2 -78.9L-58.4 -83.4L-50.7 -87.8L-42.3 -90.8L-33.1 -90.9L-23.8 -89L-15.2 -86.1L-7.3 -83.7z" stroke="#9CD0F5"></path><path class="groove" d="M0 -87.7L7.6 -86.9L14.9 -84.7L21.8 -81.4L28.2 -77.6L34.4 -73.7L40.4 -70L46.9 -67L54.2 -64.6L62 -62L69.8 -58.6L76.7 -53.7L81.8 -47.3L86.1 -40.1L90.4 -32.9L94.6 -25.3L98.1 -17.3L100.5 -8.8L101.3 0L101.4 8.9L101.5 17.9L101.2 27.1L100 36.4L97.6 45.5L93.7 54.1L89.3 62.6L85.5 71.7L81.3 81.3L76.1 90.7L69.3 99L60.9 105.5L51.1 109.5L40.5 111.2L29.8 111L19.4 109.9L9.5 108.6L0 108.1L-9.2 105L-17 96.4L-22.7 84.7L-26.5 72.8L-29.6 63.4L-33.6 58.2L-39.1 55.8L-45.4 54.1L-52.4 52.4L-59.3 49.8L-65.5 45.9L-70 40.4L-74.5 34.8L-80.8 29.4L-88 23.6L-94.7 16.7L-99.6 8.7L-101.3 0L-101.8 -8.9L-103.1 -18.2L-104.5 -28L-104.8 -38.2L-103.4 -48.2L-99.6 -57.5L-93.8 -65.7L-86.8 -72.8L-78.9 -78.9L-70.6 -84.1L-62.3 -89L-54.1 -93.7L-45.1 -96.8L-35.2 -96.8L-25.3 -94.6L-16.1 -91.4L-7.8 -88.7z" stroke="#CDBDF7"></path><path class="groove" d="M0 -92.6L8 -91.7L15.7 -89.3L23 -85.8L29.7 -81.7L36.2 -77.6L42.6 -73.7L49.4 -70.5L57.1 -68.1L65.4 -65.4L73.8 -61.9L81.1 -56.8L86.6 -50L91.1 -42.5L95.7 -34.8L100.2 -26.8L104 -18.3L106.5 -9.3L107.4 0L107.5 9.4L107.6 19L107.4 28.8L106.2 38.7L103.7 48.3L99.5 57.4L94.9 66.5L90.9 76.2L86.5 86.5L81 96.6L73.9 105.5L64.9 112.4L54.4 116.7L43.1 118.4L31.7 118.2L20.6 116.8L10.1 115.4L0 114.9L-9.8 111.5L-18 102.1L-24 89.4L-27.8 76.5L-30.9 66.4L-35.1 60.8L-40.9 58.4L-47.5 56.7L-54.9 54.9L-62.4 52.3L-68.9 48.3L-73.7 42.6L-78.5 36.6L-85.2 31L-93 24.9L-100.3 17.7L-105.5 9.2L-107.4 0L-108 -9.5L-109.5 -19.3L-111 -29.7L-111.4 -40.6L-110 -51.3L-105.9 -61.2L-99.8 -69.9L-92.3 -77.4L-83.9 -83.9L-75 -89.4L-66.2 -94.5L-57.4 -99.5L-47.9 -102.8L-37.4 -102.7L-26.8 -100.2L-17 -96.6L-8.2 -93.7z" stroke="#CDBDF7"></path><path class="groove" d="M0 -97.4L8.4 -96.5L16.6 -94L24.2 -90.2L31.3 -85.9L38 -81.5L44.7 -77.4L51.9 -74.1L60 -71.6L68.9 -68.9L77.7 -65.2L85.5 -59.9L91.4 -52.8L96.1 -44.8L101 -36.8L105.8 -28.3L109.9 -19.4L112.6 -9.9L113.6 0L113.7 9.9L113.8 20.1L113.6 30.4L112.4 40.9L109.7 51.2L105.3 60.8L100.5 70.4L96.3 80.8L91.7 91.7L85.9 102.4L78.4 111.9L68.9 119.3L57.8 123.9L45.7 125.6L33.6 125.3L21.8 123.7L10.7 122.2L0 121.6L-10.3 117.9L-19 107.9L-25.2 94.1L-29.2 80.2L-32.3 69.3L-36.6 63.4L-42.6 60.9L-49.7 59.2L-57.5 57.5L-65.4 54.9L-72.3 50.6L-77.4 44.7L-82.5 38.5L-89.7 32.6L-98 26.3L-105.9 18.7L-111.5 9.8L-113.6 0L-114.2 -10L-115.8 -20.4L-117.5 -31.5L-118.1 -43L-116.6 -54.3L-112.3 -64.8L-105.8 -74.1L-97.8 -82.1L-88.8 -88.8L-79.5 -94.7L-70.1 -100.1L-60.8 -105.3L-50.7 -108.8L-39.5 -108.6L-28.3 -105.8L-18 -101.9L-8.6 -98.7z" stroke="#FFFFFF"></path><path class="groove" d="M0 -102.3L8.9 -101.4L17.4 -98.6L25.4 -94.6L32.8 -90L39.8 -85.4L46.8 -81.1L54.4 -77.7L63 -75.1L72.4 -72.4L81.7 -68.6L90 -63L96.1 -55.5L101.1 -47.2L106.3 -38.7L111.4 -29.9L115.7 -20.4L118.6 -10.4L119.7 0L119.8 10.5L120 21.2L119.8 32.1L118.6 43.2L115.8 54L111.2 64.2L106.1 74.3L101.7 85.3L96.9 96.9L90.9 108.3L82.9 118.4L72.9 126.2L61.1 131L48.4 132.9L35.5 132.4L23 130.7L11.3 129L0 128.4L-10.9 124.4L-20 113.6L-26.5 98.8L-30.5 83.9L-33.7 72.3L-38.1 66.1L-44.4 63.4L-51.8 61.8L-60.1 60.1L-68.4 57.4L-75.8 53L-81.1 46.8L-86.4 40.3L-94.1 34.3L-103 27.6L-111.5 19.7L-117.5 10.3L-119.7 0L-120.4 -10.5L-122.1 -21.5L-124 -33.2L-124.7 -45.4L-123.1 -57.4L-118.7 -68.5L-111.8 -78.3L-103.3 -86.7L-93.8 -93.8L-83.9 -100L-74 -105.6L-64.2 -111.2L-53.5 -114.8L-41.7 -114.5L-29.9 -111.4L-18.9 -107.2L-9.1 -103.7z" stroke="#FFFFFF"></path><circle r="27" fill="#FF6F42"></circle><circle r="5" fill="#1B0F14"></circle><g class="needle" style="transform:rotate(330deg)"><circle cy="-167" r="5" fill="#fff"></circle></g></svg>
+</section>
+
+<section class="part part--col" id="looks-part">
+  <h2>One year, six looks.</h2>
+  <div class="chips" id="looks" role="group" aria-label="Look"></div>
+  <p id="note" aria-live="polite"></p>
+  <div class="rail" id="spread" tabindex="0" role="group" aria-label="Four cards from a sample year"></div>
+</section>
+
+<section class="part sky">
+  <div class="say"><h2>Add what else made the year.</h2><p>Books you read. Places you went. Films, songs, anything you can list. If you write code, connect GitHub for the projects you worked on most, or WakaTime for your hours.</p></div>
+  <div class="rail" id="extras" tabindex="0" role="group" aria-label="Books, places and projects from a sample year"></div>
+</section>
+
+<section class="part plum">
+  <div class="letter" id="letter"><div class="ink"><p>Dear Kemi,</p><p>You finished four small canvases. You told me “they are not good, but I loved making them.” You made them anyway.</p><p>August was heavy. You were tired all the time and you doubted yourself. You did not hide it, so neither will I.</p><p>Then there were the Sundays, you and your mum cooking together.</p><p>With you,<br>Your 2026</p></div></div>
+  <div class="say"><h2>Then your year writes to you.</h2><p>AI writes the letter from the lines you keep, and only from those. Ask for another, or take parts out. Nobody sees it until you share it.</p></div>
+</section>
+
+<section class="part coral">
+  <div class="say"><h2>Send it to the people who were there.</h2>
+    <dl>
+      <div><dt>A video with sound</dt><dd>Sixty seconds, for WhatsApp, Instagram and TikTok. Use the music made from your year, or your own song.</dd></div>
+      <div><dt>A link</dt><dd>They press play and hear it. Switch it off whenever you want.</dd></div>
+      <div><dt>Your own website</dt><dd>Paste one line, or download the whole page and keep it.</dd></div>
+    </dl>
   </div>
-</header>
+  <div class="story"><div id="story"><div class="ticks" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div></div><a class="btn" href="review.html?sample"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"></path></svg>Play a sample year</a></div>
+</section>
 
-<main id="top">
-  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__c">
-        <h1 id="hero-h" aria-label="Year-in-review maker with music"><span class="ly-mark" aria-hidden="true"></span> Year-in-review maker with music</h1>
-        <p class="hero__lead">Paste what you wrote this year, or fill in a few details. You get a story to tap through, a soundtrack made for it and a closing letter, in your choice of six looks.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="make.html">Make my review</a><a class="btn btn--secondary" href="looks.html">See the six looks</a></div>
-      </div>
-      <div class="hero__window" data-fx="grain-gradient" data-fx-seed="7" data-fx-palette='{"bg":"#c6d3df","surface":"#d6e0e9","ink":"#25303a","accent":"#3f6a92"}' role="img" aria-label="Sonanno's list of what it built from one year of writing: the story, the soundtrack and the closing letter">
-        <div class="ly-piece" aria-hidden="true">
-          <div class="ui ui-panel ui-win" data-ui="window" data-open="Reading" data-work="Making" data-done="Ready">
-            <div class="ui-win__bar">
-              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>Your year <i>/</i> <b>Album look</b></span>
-              <span class="ui-spacer"></span>
-              <span class="ui-win__search"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span></span>
-            </div>
-            <div class="ui-win__body">
-              <nav class="ui-win__side">
-                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 6.5h5M5.5 9.5h3"/></svg>Everything</span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>Music</span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 4.5h10v7H3z"/><path d="m3.5 5 4.5 3.5L12.500 5"/></svg>Letter</span>
-                <span class="ui-win__label">Looks</span>
-                <span class="ui-win__nav">Loud</span>
-                <span class="ui-win__nav">Album</span>
-                <span class="ui-win__nav">Waveform</span>
-                <span class="ui-win__nav">Letter</span>
-                <span class="ui-win__nav">Log</span>
-                <span class="ui-win__nav">Receipt</span>
-              </nav>
-              <div class="ui-win__main">
-                <div class="ui-win__cols"><span>Part</span><span>What it holds</span><span>State</span><span>Look</span></div>
-                <ul class="ui-win__rows">
-                  <li class="ui-win__row"><span class="ui-avatar" data-tone="1">WR</span><span class="ui-win__who">Your writing</span><span class="ui-win__sub">A year of notes, pasted in</span><span class="ui-win__st is-done">Read</span><span class="ui-win__age">Album</span></li>
-                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">ST</span><span class="ui-win__who">Story</span><span class="ui-win__sub">Cards from January to December</span><span class="ui-win__st is-done">Built</span><span class="ui-win__age">Album</span></li>
-                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">SO</span><span class="ui-win__who">Soundtrack</span><span class="ui-win__sub">Hopeful, scored to the cards</span><span class="ui-win__st is-done">Made</span><span class="ui-win__age">Album</span></li>
-                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">CL</span><span class="ui-win__who">Closing letter</span><span class="ui-win__sub">Written from your own words</span><span class="ui-win__st is-you">Read it</span><span class="ui-win__age">Album</span></li>
-                  <li class="ui-win__row"><span class="ui-avatar" data-tone="5">LO</span><span class="ui-win__who">Loud look</span><span class="ui-win__sub">Numbers first, in big colour</span><span class="ui-win__st">Try it</span><span class="ui-win__age">Loud</span></li>
-                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">LE</span><span class="ui-win__who">Letter look</span><span class="ui-win__sub">A calm serif with room to read</span><span class="ui-win__st">Try it</span><span class="ui-win__age">Letter</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="section" id="looks" aria-labelledby="looks-h">
-    <div class="wrap">
-      <div class="section-head"><h2 id="looks-h">Six looks, shown live</h2><p>These are the real cards, drawn from one fictional year. Pick one to tap through it with music.</p><a class="link" href="looks.html">Open the looks page</a></div>
-      <div class="home-six" id="home-six"></div>
-    </div>
-  </section>
-
-  <section class="section" id="story" aria-labelledby="story-h">
-    <div class="wrap">
-      <div class="grid grid--top">
-        <div class="span-5"><h2 id="story-h">Your year-in-review as cards, closing on a letter</h2></div>
-        <div class="span-6 start-7 stack-4">
-          <p>Each card is one beat of your year: the opening line, your busiest month, your chapters. Pick Loud, Album, Waveform, Letter, Log or Receipt. The cards and the letter stay the same.</p>
-          <a class="link" href="looks.html">See every look live</a>
-        </div>
-      </div>
-      <div class="ui app fill" role="img" aria-label="The cards of one story in a list, beside the open closing letter" data-ui-pause-host>
-        <div class="app__pane app__pane--list">
-          <div class="ui ui-panel ui-win" data-ui="window" data-open="Story" data-work="Music" data-done="Letter">
-            <div class="ui-win__bar">
-              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 6.5h5M5.5 9.5h3"/></svg>Story <i>/</i> <b>Album look</b></span>
-              <span class="ui-spacer"></span>
-              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span></span>
-            </div>
-            <div class="ui-win__body">
-              <nav class="ui-win__side" aria-hidden="true">
-                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="3" width="11" height="10" rx="2"/><path d="M5.5 6.5h5M5.5 9.5h3"/></svg>Cards</span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>Music</span>
-                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M3 4.5h10v7H3z"/><path d="m3.5 5 4.5 3.5L12.500 5"/></svg>Letter</span>
-                <span class="ui-win__label">Looks</span>
-                <span class="ui-win__nav">Loud</span>
-                <span class="ui-win__nav">Album</span>
-                <span class="ui-win__nav">Waveform</span>
-                <span class="ui-win__nav">Letter</span>
-                <span class="ui-win__nav">Log</span>
-                <span class="ui-win__nav">Receipt</span>
-              </nav>
-              <div class="ui-win__main">
-                <div class="ui-win__cols" aria-hidden="true"><span>Card</span><span>What it shows</span><span>Part</span><span>No.</span></div>
-                <ul class="ui-win__rows">
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">OP</span><span class="ui-win__who">Opening</span><span class="ui-win__sub">Your year in one line</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">1</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">BM</span><span class="ui-win__who">Busiest month</span><span class="ui-win__sub">Where you wrote the most</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">2</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">ST</span><span class="ui-win__who">Started</span><span class="ui-win__sub">What you began this year</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">3</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">FI</span><span class="ui-win__who">Finished</span><span class="ui-win__sub">What you saw through</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">4</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">LG</span><span class="ui-win__who">Let go</span><span class="ui-win__sub">What you quietly dropped</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">5</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">TP</span><span class="ui-win__who">Turning point</span><span class="ui-win__sub">The month things changed</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">6</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">SD</span><span class="ui-win__who">Soundtrack</span><span class="ui-win__sub">The mood under every card</span><span class="ui-win__st is-done" data-st>Music</span><span class="ui-win__age">7</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">RD</span><span class="ui-win__who">Reading</span><span class="ui-win__sub">One line from your writing</span><span class="ui-win__st" data-st>Story</span><span class="ui-win__age">8</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">LT</span><span class="ui-win__who">Closing letter</span><span class="ui-win__sub">Written to you, from your year</span><span class="ui-win__st is-you" data-st>Letter</span><span class="ui-win__age">9</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">AL</span><span class="ui-win__who">Album look</span><span class="ui-win__sub">A tracklist and liner notes</span><span class="ui-win__st" data-st>Look</span><span class="ui-win__age">&ndash;</span></li>
-                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">WA</span><span class="ui-win__who">Waveform look</span><span class="ui-win__sub">Your months drawn as sound</span><span class="ui-win__st" data-st>Look</span><span class="ui-win__age">&ndash;</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="app__pane app__pane--open" data-ui-loop>
-          <div class="ui ui-doc" data-ui="doc">
-            <article class="ui-doc__page">
-              <div class="ui-doc__label">Closing letter, Album look</div>
-              <div class="ui-doc__title">Dear you,</div>
-              <div class="ui-doc__text">This was the year you <mark class="ui-doc__mark is-on">stopped waiting to feel ready</mark>. You started things that scared you, finished some, and quietly let go of others. Both count.</div>
-              <div class="ui-doc__text">Look at October. That&rsquo;s who you are when something matters. You wrote more that month than in any other, and every page was about what you were building.</div>
-              <div class="ui-doc__text">In March you wrote that you would start when you felt ready. By June you had stopped asking.</div>
-              <div class="ui-doc__text">The things you let go of were mostly things you had picked up to please someone else. Letting them go was not failing.</div>
-              <div class="ui-doc__text">Keep going, and rest a little more than you think you should.</div>
-              <div class="ui-doc__text">With you,<br>Your year</div>
-            </article>
-            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
-              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>From your writing</span></div>
-              <div class="ui-doc__msg" data-doc-msg>&ldquo;I&rsquo;ll start when I feel ready.&rdquo;</div>
-              <div class="ui-doc__where" data-doc-where>Your entry from 14 March</div>
-            </aside>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section g2" id="features" aria-labelledby="features-h">
-    <div class="wrap">
-      <div class="group">
-        <div class="section-head">
-          <h2 id="features-h">Year-in-review features. <span class="muted">A story, a soundtrack and a letter.</span></h2>
-        </div>
-        <div class="grid">
-          <article class="card card--row card--open span-6">
-            <h3>A year-in-review from your writing</h3>
-            <p>Paste a journal entry, a post or notes. The cards come from your words.</p>
-            <div class="panel">
-              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:48px;--ay-sm:16px" data-ui-loop>
-                <div class="ui ui-panel ui-chat" data-ui="chat">
-                  <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Sonanno</div><span class="ui-chat__online">Reading</span><span class="ui-spacer"></span></div>
-                  <div class="ui-chat__body">
-                    <div class="ui-chat__day">Your writing</div>
-                    <div class="ui-msg ui-msg--me" data-chat-q><span class="ui-msg__text">This was the year I stopped waiting to feel ready.</span></div>
-                    <div class="ui-msg ui-msg--bot" data-chat-a>
-                      <span class="ui-agent ui-msg__av" aria-hidden="true"></span>
-                      <span class="ui-msg__col">
-                        <span class="ui-chat__answer">That line opens your story. The card after it is <b>October</b>, your busiest month.</span>
-                        <span class="ui-chat__srcs"><span class="ui-chat__src"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>Your writing</span></span>
-                      </span>
-                    </div>
-                  </div>
-                  <div class="ui-chat__input"><span class="ui-chat__ph">Paste more</span><span class="ui-chat__send" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-                </div>
-              </div></div>
-            </div>
-          </article>
-          <article class="card card--row card--open span-6">
-            <h3>A year-in-review from your details</h3>
-            <p>No writing? Fill in what you finished, a hard month, a mood and a look.</p>
-            <div class="panel">
-              <div class="stage"><div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:40px;--ay-sm:16px">
-                <div class="ui ui-panel ui-checks" data-ui="checklist">
-                  <div class="ui-checks__head">
-                    <div class="ui-title">Your details</div>
-                    <span class="ui-spacer"></span>
-                    <div class="ui-meta" data-checks-count>2 of 4</div>
-                  </div>
-                  <div class="ui-checks__bar"><i data-checks-bar style="--k:0.5"></i></div>
-                  <ul class="ui-checks__list">
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Something you finished</span></li>
-                    <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Your hardest month</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">A mood for the music</span></li>
-                    <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">A look</span></li>
-                  </ul>
-                </div>
-              </div></div>
-            </div>
-          </article>
-        </div>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6">
-          <h3>A soundtrack for your year-in-review</h3>
-          <p>Choose Hopeful, Driven, Tender or Restless. The music is generated for your story.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-right" style="--ax:32px;--ay:72px;--ay-sm:16px">
-              <div class="ui ui-panel ui-toggles" data-ui="toggles">
-                <div class="ui-head">
-                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg>
-                  <div class="ui-title">Soundtrack mood</div>
-                  <span class="ui-spacer"></span>
-                  <div class="ui-meta" data-tg-count>1 of 4 on</div>
-                </div>
-                <ul class="ui-toggles__list">
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Hopeful</span><span class="ui-tg__sub">Warm and rising</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Hopeful"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Driven</span><span class="ui-tg__sub">Steady and forward</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Driven"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Tender</span><span class="ui-tg__sub">Slow and soft</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Tender"><i></i></button></li>
-                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Restless</span><span class="ui-tg__sub">On edge, then calm</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Restless"><i></i></button></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-6">
-          <h3>A letter to close your year-in-review</h3>
-          <p>The story, the soundtrack and the letter arrive together, in your look.</p>
-          <div class="panel">
-            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:32px;--ay:calc(100% - 232px);--ay-sm:calc(100% - 180px)">
-              <div class="ui ui-notify" data-ui="notify">
-                <ul class="ui-notify__list" data-notify-list>
-                  <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Your letter is ready<time>now</time></span><span class="ui-note__body">Closing letter, Album look</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Read</span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M6 12.5V3.5l7-1.5v9"/><circle cx="4.5" cy="12.5" r="1.5"/><circle cx="11.5" cy="11" r="1.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Your soundtrack is ready<time>1m</time></span><span class="ui-note__body">Hopeful, scored to the cards</span></span></li>
-                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Your story is built<time>2m</time></span><span class="ui-note__body">Cards from your writing</span></span></li>
-                </ul>
-              </div>
-            </div></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="words" aria-labelledby="words-h">
-    <div class="wrap">
-      <div class="section-head" data-moment="liquid-type">
-        <h2 id="words-h" class="mo-lt__type">Your review, read back to you</h2>
-        <p>The closing letter is written from what you sent. It is a few short paragraphs in plain sentences, made to be read all the way through.</p>
-        <a class="link" href="#story">Read a sample letter</a>
-      </div>
-      <div class="grid words-facts">
-        <div class="span-4 stack-3"><p class="t-card">Written from your words</p><p>It draws on what you pasted or filled in.</p></div>
-        <div class="span-4 stack-3"><p class="t-card">A few short paragraphs</p><p>Short enough to read in a minute.</p></div>
-        <div class="span-4 stack-3"><p class="t-card">Set in readable type</p><p>A full screen of its own in every look.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section ground-surface" id="start" style="--hm: 2" data-moment="line-carries-colour" data-moment-opts='{"from": "base"}' aria-labelledby="start-h">
-    <div class="wrap">
-      <div class="grid grid--top">
-        <div class="span-5 stack-5">
-          <div class="section-head"><h2 id="start-h">Start your review</h2><p>Paste what you wrote, then pick a mood and a look. You can add a link to the full version on the next page.</p></div>
-          <ol class="start-gets">
-            <li><p class="t-card">You paste your year</p><p>A writing, or a few details, plus a mood and a look.</p></li>
-            <li><p class="t-card">Sonanno builds the review</p><p>The story, a soundtrack in your mood and the closing letter, all in your browser.</p></li>
-            <li><p class="t-card">You read it, then share it</p><p>Export a page for your portfolio, a video or a picture card.</p></li>
-          </ol>
-        </div>
-        <form class="hform span-6 start-7" id="quick" action="make.html" method="get">
-          <div><label for="q-text">Your writing</label>
-            <textarea id="q-text" name="text" autocomplete="off" placeholder="Paste what you wrote about your year. Or leave this empty and fill in the details on the next page."></textarea></div>
-          <div class="two">
-            <div><label for="q-mood">Mood</label>
-              <select id="q-mood" name="mood"><option value="">Match my writing</option><option value="hopeful">Hopeful</option><option value="driven">Driven</option><option value="tender">Tender</option><option value="restless">Restless</option></select></div>
-            <div><label for="q-look">Look</label>
-              <select id="q-look" name="look"><option value="loud">Loud</option><option value="album">Album</option><option value="waveform">Waveform</option><option value="letter">Letter</option><option value="log">Log</option><option value="receipt">Receipt</option></select></div>
-          </div>
-          <div class="btn-row"><button class="btn btn--primary" type="submit">Make my review</button><a class="btn btn--secondary" href="samples.html">Try a sample first</a></div>
-          <p class="t-small">Nothing is sent anywhere. Your writing stays in this browser while the page reads it.</p>
-        </form>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">Turn your year into a review</h2>
-        <p>Paste a writing or fill in a few details, then pick a look.</p>
-      </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="make.html">Make my review<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-    </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-6 stack-5"><a class="footer__mark" href="#top"><span class="mark" data-mark="dots" aria-hidden="true"></span>Sonanno</a></div>
-        <div class="span-3 start-7 footer__col"><h3>Pages</h3><ul><li><a href="looks.html">Looks</a></li><li><a href="samples.html">Samples</a></li><li><a href="how.html">How it works</a></li></ul></div>
-        <div class="span-3 footer__col"><h3>Make</h3><ul><li><a href="make.html">Make my review</a></li><li><a href="export.html">Export</a></li></ul></div>
-      </div>
-      <div class="footer__legal"><span>&copy; 2026 Sonanno</span><a href="https://github.com/dev-tyta/sonanno" target="_blank" rel="noopener noreferrer">Source on GitHub</a></div>
-    </div>
-  </div>
-</footer>
-
-<nav class="actionbar" aria-label="Quick actions">
-  <a class="btn btn--primary" href="make.html">Make my review</a>
-</nav>
-
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
-<script src="app/js/analyze.js"></script>
-<script src="app/js/samples.js"></script>
-<script src="app/js/looks.js"></script>
-<script src="app/js/store.js"></script>
-<script src="app/js/pages/home-page.js"></script>
+<section class="part part--col sun">
+  <h2>So, one word for your <span data-year>2026</span>?</h2>
+  <div class="chips"><a class="btn" href="questions.html#word=Stubborn">Stubborn</a><a class="btn" href="questions.html#word=Heavy">Heavy</a><a class="btn" href="questions.html#word=Lucky">Lucky</a><a class="btn" href="questions.html#word=Slow">Slow</a><a class="btn" href="questions.html#word=Loud">Loud</a><a class="btn" href="questions.html#word=New">New</a><a class="btn" href="questions.html#word=Brave">Brave</a></div>
+  <p>Your answers stay on this device until you sign in. Writing you paste in is never kept. One button deletes everything.</p>
+  <footer class="foot"><span class="brand">Sonanno</span><nav aria-label="Footer"><a class="plain" href="samples.html">Samples</a><a class="plain" href="how.html">How it works</a><a class="plain" href="privacy.html">Privacy</a><a class="plain" href="https://github.com/dev-tyta/sonanno">Source code</a></nav></footer>
+</section>
 </body>
 </html>

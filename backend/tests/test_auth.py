@@ -20,6 +20,7 @@ def test_sign_in_round_trip(env):
     assert me.status_code == 200
     assert me.json()["email"] == "ada@example.com"
     assert me.json()["ai"] == {"enabled": True, "remaining_today": 5}
+    assert me.json()["name"] == "" and me.json()["years"] == []
 
 
 def test_email_is_normalised(env):
@@ -103,6 +104,16 @@ def test_per_address_cap_across_emails(make_env):
     for i in range(3):
         assert request_code(env, f"p{i}@example.com").status_code == 202
     assert request_code(env, "p9@example.com").status_code == 429
+
+
+def test_one_address_cannot_use_up_the_day_for_everyone(make_env):
+    env = make_env(otp_per_ip_per_hour=50, otp_per_ip_per_day=4, otp_global_per_day=100)
+    for i in range(4):
+        assert request_code(env, f"p{i}@example.com").status_code == 202
+        env.clock.advance(hours=2)
+    assert request_code(env, "p9@example.com").status_code == 429
+    env.clock.advance(hours=17)
+    assert request_code(env, "p9@example.com").status_code == 202
 
 
 def test_global_daily_cap(make_env):

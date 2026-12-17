@@ -1,0 +1,28 @@
+<!--{"title": "Privacy | Sonanno", "desc": "What Sonanno keeps, what it never keeps, and how to delete it all.", "plain": true, "bodyClass": "shell mustard", "scripts": ["app/js/review.js", "app/js/api.js", "app/js/keep.js", "app/js/site.js", "app/js/pages/privacy.js"]}-->
+<!--@top-->
+<main class="page" id="top">
+  <h1>What we keep</h1>
+  <p class="lede">The questions, the cards and the music run on your device. Nothing leaves it until you sign in.</p>
+  <h2>After you sign in, we keep</h2>
+  <ul>
+    <li>Your email and first name.</li>
+    <li>Your word, how each month felt, the lines you kept, your add-ons, your look and your letter.</li>
+    <li>If you switch on a link: a copy of your year as it was then, its preview picture and the pictures on it. Switching the link off deletes them, and that address never works again.</li>
+    <li>Counts: how many letters you asked for today, how often your link was opened, how many people tapped "Make mine". Never who.</li>
+  </ul>
+  <h2>We never keep</h2>
+  <ul>
+    <li>Writing you paste. It is sorted once and dropped; only the lines you keep stay.</li>
+    <li>Your song, and the file from your running or walking app. They never leave your device.</li>
+    <li>Pictures, unless they are on a link you switched on.</li>
+    <li>Access to GitHub or WakaTime. We read your year once and give the access back.</li>
+  </ul>
+  <h2>The AI</h2>
+  <p>Sorting pasted writing and writing your letter are done by an AI that runs on Cloudflare. It sees the sentences to sort, or the lines you kept for the letter, and nothing else: never your email, your pictures or numbers from a fitness file. Every letter is checked against your own words before you see it, and it is labelled as written by AI.</p>
+  <h2>Delete everything</h2>
+  <p>One button removes your account, your years, your letters and your links, at once. It cannot be undone.</p>
+  <div class="row"><button class="btn" type="button" id="delete" hidden>Delete my account</button><a class="plain" href="signin.html?next=privacy.html" id="sign" hidden>Sign in to delete your account</a></div>
+  <p class="error" role="alert"></p>
+  <p>Signed out, you can still clear this device: <button class="plain" type="button" id="forget">Forget my answers on this device</button></p>
+  <!--@foot-->
+</main>

@@ -146,6 +146,42 @@
     return api;
   }
 
+  /* the music for a review: the person's own song when they chose one on this device, else the tune made from their months.
+     Same shape as a soundtrack: start, stop, setIntensity, stream. The song starts at the minute they picked and fades out over its last two seconds */
+  function music(r, seconds) {
+    var made = createSoundtrack({ mood: S.review.mood(r.months), seed: S.review.seed(r) });
+    if (!(r.sound && r.sound.own && S.keep)) return made;
+    var ctx = null, el = null, gain = null, dest = null, ready = null, began = 0;
+    function load() {
+      return (ready = ready || S.keep.get('song').then(function (blob) {
+        if (!blob) return null;
+        ctx = new (root.AudioContext || root.webkitAudioContext)();
+        el = new Audio(URL.createObjectURL(blob)); el.preload = 'auto';
+        gain = ctx.createGain(); dest = ctx.createMediaStreamDestination();
+        var src = ctx.createMediaElementSource(el); src.connect(gain); gain.connect(ctx.destination); gain.connect(dest);
+        return el;
+      }).catch(function () { return null; }));
+    }
+    var own = {
+      start: function () {
+        return load().then(function (a) {
+          if (!a) return made.start();
+          if (!began) { a.currentTime = r.sound.at || 0; began = 1; }
+          gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(1, ctx.currentTime);
+          if (seconds) gain.gain.setValueAtTime(1, ctx.currentTime + Math.max(0, seconds - (a.currentTime - (r.sound.at || 0)) - 2)), gain.gain.linearRampToValueAtTime(0, ctx.currentTime + Math.max(0.1, seconds - (a.currentTime - (r.sound.at || 0))));
+          return ctx.resume().then(function () { return a.play(); });
+        });
+      },
+      stop: function () { if (el) el.pause(); else made.stop(); },
+      restart: function () { began = 0; },
+      setIntensity: function () { /* a song keeps its own loudness */ },
+      load: load,
+      get stream() { return dest ? dest.stream : made.stream; }
+    };
+    return own;
+  }
+
+  S.music = music;
   S.MOOD_BPM = { hopeful: 96, driven: 120, tender: 68, restless: 104 };
   S.createSoundtrack = createSoundtrack;
   if (typeof module !== 'undefined' && module.exports) module.exports = S;

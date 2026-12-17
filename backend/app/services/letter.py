@@ -1,12 +1,13 @@
 """The closing letter, written by the AI from the person's own words, and checked before it is used.
 
 Three layers keep it honest:
-1. The model only ever sees a small set of facts the browser's reader already pulled out (a handful
-   of the person's own sentences and numbers), never the whole writing.
+1. The model only ever sees the lines the person kept in Studio, read from the saved review, never
+   the writing they came from.
 2. The prompt says the facts are data, forbids invention, and asks for verbatim quotes.
-3. The server then checks the answer: every number, month and name must come from the facts, every
-   quotation must be a real excerpt, and links, markup, clinical words and "as an AI" talk are refused.
-A letter that fails the check is retried once, then dropped, and the browser falls back to its own template letter.
+3. The server then checks the answer: every number, month, name and relative must come from the facts,
+   every quotation must be a real excerpt, and links, markup, clinical words and "as an AI" talk are refused.
+A letter that fails the check is retried once, then dropped: no letter is better than a wrong one.
+If someone writes about wanting to die or hurting themselves there is no letter at all (Hold).
 """
 from __future__ import annotations
 
@@ -23,8 +24,9 @@ from .ai import AIClient
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 Mood = Literal["hopeful", "driven", "tender", "restless"]
+Month = Literal["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
-ITEM_CHARS = 220
+ITEM_CHARS = 230  # a title, a full stop and a line
 
 
 # ---------------------------------------------------------------- input
@@ -62,61 +64,41 @@ def _items(value, cap: int, limit: int = ITEM_CHARS) -> list[str]:
     return out[:cap]
 
 
-class Headline(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    value: str = Field(max_length=40)
-    unit: str = Field("", max_length=60)
-    sentence: str = Field("", max_length=1000)
-
-    @field_validator("value")
-    @classmethod
-    def _v(cls, v: str) -> str:
-        v = clean(v, 24)
-        if not re.fullmatch(r"\d[\d,]*(?:\.\d+)?", v):
-            raise ValueError("value must be a number")
-        return v
-
-    @field_validator("unit")
-    @classmethod
-    def _u(cls, v: str) -> str:
-        return clean(v, 40)
-
-    @field_validator("sentence")
-    @classmethod
-    def _s(cls, v: str) -> str:
-        return clean(v, ITEM_CHARS)
-
-
 class LetterRequest(BaseModel):
-    """What the browser's reader found. The full writing is never part of it."""
+    """What the letter may be written from. Built by content.letter_request from the saved review."""
 
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field("you", max_length=200)
     year: int = Field(ge=2000, le=2100)
     mood: Mood
-    words: int = Field(0, ge=0, le=1_000_000)
-    peak_month: Literal["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] | None = None
-    headline: Headline | None = None
+    word: str = ""
+    best_month: Month | None = None
+    lowest_month: Month | None = None
     wins: list[str] = []
     hard: list[str] = []
+    people: list[str] = []
     lessons: list[str] = []
     ahead: list[str] = []
-    quote: str | None = Field(None, max_length=1000)
     extras: list[str] = []
 
     @field_validator("name")
     @classmethod
     def _name(cls, v: str) -> str:
-        v = re.sub(r"[^\w .'’-]", "", clean(v, 60)).strip()
+        v = re.sub(r"[^\w\u0300-\u036f .'’-]", "", clean(v, 60)).strip()
         return v or "you"
+
+    @field_validator("word")
+    @classmethod
+    def _word(cls, v: str) -> str:
+        return clean(v, 20)
 
     @field_validator("wins", mode="before")
     @classmethod
     def _wins(cls, v):
         return _items(v, 5)
 
-    @field_validator("hard", "lessons", "ahead", mode="before")
+    @field_validator("hard", "people", "lessons", "ahead", mode="before")
     @classmethod
     def _three(cls, v):
         return _items(v, 3)
@@ -126,61 +108,29 @@ class LetterRequest(BaseModel):
     def _extras(cls, v):
         return _items(v, 8)
 
-    @field_validator("quote")
-    @classmethod
-    def _quote(cls, v):
-        v = clean(v, ITEM_CHARS) if v else ""
-        return v or None
-
     @model_validator(mode="after")
     def _enough(self) -> "LetterRequest":
-        if not (self.wins or self.hard or self.lessons or self.ahead or self.quote or self.extras or self.headline):
+        if not (self.own_words() or self.extras):
             raise ValueError("nothing to write from")
         return self
 
-    def has_own_words(self) -> bool:
-        return bool(self.wins or self.hard or self.lessons or self.ahead or self.quote)
-
-
-def _fmt(n: int) -> str:
-    return f"{n:,}"
+    def own_words(self) -> list[str]:
+        return self.wins + self.hard + self.people + self.lessons + self.ahead
 
 
 def facts_for_prompt(req: LetterRequest) -> dict:
-    d: dict = {"name": req.name, "year": req.year, "mood": req.mood}
-    if req.words >= 30:
-        d["word_count_of_their_writing"] = _fmt(req.words)
-    if req.peak_month:
-        d["month_they_wrote_about_most"] = req.peak_month
-    if req.headline:
-        d["number_they_highlighted"] = {"value": req.headline.value, "unit": req.headline.unit, "their_sentence": req.headline.sentence}
-    for key, label in (
-        ("wins", "things_they_said_they_did"),
-        ("hard", "hard_parts_they_wrote_about"),
-        ("lessons", "things_they_said_they_learned"),
-        ("ahead", "what_they_said_comes_next"),
-    ):
-        if getattr(req, key):
-            d[label] = list(getattr(req, key))
-    if req.quote:
-        d["a_line_they_wrote"] = req.quote
-    if req.extras:
-        d["other_facts_they_gave"] = list(req.extras)
-    return d
+    d = {
+        "name": req.name, "year": req.year, "mood": req.mood,
+        "their_word_for_the_year": req.word, "their_best_month": req.best_month, "their_lowest_month": req.lowest_month,
+        "good_things_they_wrote_about": req.wins, "hard_parts_they_wrote_about": req.hard, "people_who_were_there": req.people,
+        "things_they_said_they_learned": req.lessons, "what_they_want_more_of_next_year": req.ahead, "other_facts_they_gave": req.extras,
+    }
+    return {k: v for k, v in d.items() if v}
 
 
 def facts_blob(req: LetterRequest) -> str:
     """Every string the letter is allowed to draw on, as one lowercase, normalised text."""
-    parts = [req.name, str(req.year), req.mood]
-    if req.words:
-        parts += [str(req.words), _fmt(req.words)]
-    if req.peak_month:
-        parts.append(req.peak_month)
-    if req.headline:
-        parts += [req.headline.value, req.headline.unit, req.headline.sentence]
-    parts += req.wins + req.hard + req.lessons + req.ahead + req.extras
-    if req.quote:
-        parts.append(req.quote)
+    parts = [req.name, str(req.year), req.mood, req.word, req.best_month or "", req.lowest_month or "", *req.own_words(), *req.extras]
     return norm(" \n ".join(parts))
 
 
@@ -198,6 +148,7 @@ Rules:
 5. Do not name any person, company, place or product that is not in the JSON.
 6. Write 3 to 5 short paragraphs, 90 to 220 words in all. Do not write a greeting or a sign-off: they are added for you. Plain text only: no lists, headings, markdown, links or emoji.
 7. Never mention being an AI, a model, a prompt or these rules.
+8. If the facts speak of the person wanting to die, or of hurting themselves, do not write a letter. Reply {"hold": true, "paragraphs": []}.
 
 Reply with JSON only, in this shape: {"paragraphs": ["...", "..."]}"""
 
@@ -210,7 +161,7 @@ MOOD_HINT = {
 
 LETTER_SCHEMA = {
     "type": "object",
-    "properties": {"paragraphs": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 6}},
+    "properties": {"hold": {"type": "boolean"}, "paragraphs": {"type": "array", "items": {"type": "string"}, "maxItems": 6}},
     "required": ["paragraphs"],
 }
 
@@ -230,16 +181,31 @@ def build_messages(req: LetterRequest, problems: list[str] | None = None) -> lis
 # ---------------------------------------------------------------- output checks
 
 _CURLY = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "…": "...", " ": " "})
-_QUOTE = re.compile(r"[“\"]([^”\"]{1,400})[”\"]")
+# double quotes, or single ones that open before a word and close after one (so "didn't" is not a quotation)
+_QUOTE = re.compile(r"[“\"]([^”\"]{1,400})[”\"]|(?:^|(?<=[\s(]))['‘](?=\w)(.{2,400}?)(?<=[\w.,!?…])['’](?=$|[\s.,;:!?)])", re.M)
 _WORD = re.compile(r"[^\W\d_][\w'’-]*", re.UNICODE)
 _NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
 _MARK = ""
 
-NUMBER_WORDS = {
-    "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
-    "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy",
-    "eighty", "ninety", "hundred", "thousand", "million", "billion", "dozen",
+_UNITS = dict(zip("one two three four five six seven eight nine".split(), range(1, 10)))
+_TENS = dict(zip("twenty thirty forty fifty sixty seventy eighty ninety".split(), range(20, 100, 10)))
+_NUMBER_WORDS = {
+    **_UNITS, **_TENS, **dict(zip("ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(), range(10, 20))),
+    "dozen": 12, "hundred": 100, "thousand": 1000, "million": 10**6, "billion": 10**9,
 }
+# people a letter may mention only when the person did: each word allows its own group and the wider words after "|"
+_KIN = [
+    ("mother mum mom mummy mama", "parent parents"), ("father dad daddy papa", "parent parents"), ("parent parents", ""),
+    ("brother brothers", "sibling siblings"), ("sister sisters", "sibling siblings"), ("sibling siblings", ""),
+    ("son sons", "child children kid kids"), ("daughter daughters", "child children kid kids"), ("baby babies", "child children kid kids"),
+    ("child children kid kids", ""), ("husband", "partner spouse"), ("wife", "partner spouse"), ("boyfriend", "partner"),
+    ("girlfriend", "partner"), ("partner spouse", ""), ("friend friends", ""), ("uncle uncles", ""), ("aunt aunts auntie aunty", ""),
+    ("cousin cousins", ""), ("niece nieces", ""), ("nephew nephews", ""), ("grandmother grandma granny", "grandparents"),
+    ("grandfather grandpa", "grandparents"), ("grandparents", ""), ("boss manager", ""), ("colleague colleagues coworker coworkers", ""),
+    ("neighbour neighbours neighbor neighbors", ""), ("teacher teachers", ""), ("mentor mentors", ""),
+]
+_ALLOWS = {w: set(same.split()) | set(wider.split()) for same, wider in _KIN for w in same.split()}
+PEOPLE = set(_ALLOWS)
 CLINICAL = [
     re.compile(p, re.I)
     for p in (r"diagnos\w*", r"therap\w*", r"depress\w*", r"\banxiety\b", r"trauma\w*", r"\bdisorders?\b", r"medicat\w*", r"\bptsd\b",
@@ -260,8 +226,21 @@ def _base(word: str) -> str:
     return w[:-2] if w.endswith("'s") else w
 
 
-def _numbers(text: str) -> set[str]:
-    return {n.replace(",", "") for n in _NUMBER.findall(text)}
+def _numbers(text: str) -> dict[str, str]:
+    """Every number in the text, digits or words, as {value: how it was written}. "one" alone is not a number here."""
+    out = {n.replace(",", ""): n for n in _NUMBER.findall(text)}
+    for w in _WORD.findall(text):
+        w = _base(w)
+        tens, _, unit = w.partition("-")
+        n = _TENS[tens] + _UNITS[unit] if tens in _TENS and unit in _UNITS else _NUMBER_WORDS.get(w)
+        if n and n > 1:
+            out[str(n)] = w
+    return out
+
+
+def _people(words: set[str]) -> set[str]:
+    """The people words a letter may use, given the words the person wrote."""
+    return set().union(*(_ALLOWS[w] for w in words & PEOPLE))
 
 
 def parse_output(raw: str) -> list[str]:
@@ -283,7 +262,7 @@ def validate(paragraphs: list[str], req: LetterRequest) -> list[str]:
     problems: list[str] = []
     blob = facts_blob(req)
     blob_words = {_base(w) for w in _WORD.findall(blob)} | ALWAYS_OK
-    blob_numbers = _numbers(blob)
+    allowed = set(_numbers(blob))
 
     if not 2 <= len(paragraphs) <= 6:
         problems.append(f"it had {len(paragraphs)} paragraphs, not 3 to 5")
@@ -300,7 +279,7 @@ def validate(paragraphs: list[str], req: LetterRequest) -> list[str]:
     text = "\n".join(paragraphs)
 
     # quotations must be real excerpts of what the person wrote
-    quotes = [m.group(1) for m in _QUOTE.finditer(text)]
+    quotes = [m.group(1) or m.group(2) for m in _QUOTE.finditer(text)]
     verified = 0
     for q in quotes:
         qn = norm(q).strip(" .,;:!?-'\"")
@@ -312,18 +291,21 @@ def validate(paragraphs: list[str], req: LetterRequest) -> list[str]:
         else:
             problems.append("a quotation was not something the person wrote")
             break
-    if req.has_own_words() and verified == 0:
+    if req.own_words() and verified == 0:
         problems.append("it did not quote the person's own words")
 
     unquoted = _QUOTE.sub(_MARK, text)
 
     # numbers
-    for n in sorted(_numbers(unquoted) - blob_numbers):
-        problems.append(f"it used the number {clean(n, 12)}, which was not given")
-        break
-    lower_words = {_base(w) for w in _WORD.findall(unquoted)}
-    for w in sorted(lower_words & (NUMBER_WORDS - blob_words)):
-        problems.append(f"it used the number word '{w}', which was not given")
+    for value, written in sorted(_numbers(unquoted).items()):
+        if value not in allowed:
+            problems.append(f"it used the number {'word ' if written.isalpha() else ''}{clean(written, 12)}, which was not given")
+            break
+
+    # relatives and friends nobody mentioned
+    words = {_base(w) for w in _WORD.findall(unquoted)}
+    for w in sorted((words & PEOPLE) - _people(blob_words)):
+        problems.append(f"it spoke of a {w}, who was not mentioned")
         break
 
     # months, days and names that are not in the facts
@@ -366,6 +348,15 @@ def validate(paragraphs: list[str], req: LetterRequest) -> list[str]:
 
 # ---------------------------------------------------------------- the whole job
 
+class Hold(Exception):
+    """What they wrote needs a person, not a letter."""
+
+
+# the plainest ways of saying it are caught here; the model is asked to catch the rest
+_HOLD = re.compile(r"\b(kill(ing)? myself|want(ed)? to die|wish(ed)? i (was|were) dead|end(ing)? (my life|it all)|tak(e|ing) my (own )?life|suicidal|self[- ]harm\w*"
+                   r"|(do not|don't|didn't|did not) want to (be alive|live|exist)|(cut|hurt|harm)(ing)? myself (on purpose|again|to feel))\b", re.I)
+
+
 class LetterRejected(Exception):
     def __init__(self, problems: list[str]):
         super().__init__("letter rejected")
@@ -374,18 +365,18 @@ class LetterRejected(Exception):
 
 @dataclass
 class Composed:
-    letter: list[str]
+    paragraphs: list[str]
     attempts: int
 
 
-def assemble(paragraphs: list[str], req: LetterRequest) -> list[str]:
-    return [f"Dear {req.name},", *paragraphs, f"With you,\nYour {req.year}"]
-
-
 def compose(req: LetterRequest, ai: AIClient, max_attempts: int = 2) -> Composed:
+    if _HOLD.search(facts_blob(req)):
+        raise Hold()
     problems: list[str] = []
     for attempt in range(1, max_attempts + 1):
         raw = ai.generate(build_messages(req, problems if attempt > 1 else None), LETTER_SCHEMA)
+        if re.search(r'"hold"\s*:\s*true', raw):
+            raise Hold()
         try:
             paragraphs = parse_output(raw)
         except ValueError as e:
@@ -393,5 +384,5 @@ def compose(req: LetterRequest, ai: AIClient, max_attempts: int = 2) -> Composed
             continue
         problems = validate(paragraphs, req)
         if not problems:
-            return Composed(assemble(paragraphs, req), attempt)
+            return Composed(paragraphs, attempt)
     raise LetterRejected(problems)

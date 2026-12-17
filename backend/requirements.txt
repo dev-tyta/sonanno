@@ -1,9 +1,11 @@
-fastapi>=0.115,<1
-uvicorn[standard]>=0.30,<1
-sqlalchemy>=2.0,<3
-psycopg[binary]>=3.2,<4
-alembic>=1.13,<2
-pydantic>=2.8,<3
-pydantic-settings>=2.4,<3
-email-validator>=2.2,<3
-httpx>=0.27,<1
+# exact versions, tested together (backend tests run on every push: .github/workflows/ci.yml)
+fastapi==0.168.1
+starlette==1.10.0
+uvicorn[standard]==0.57.0
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
+email-validator==2.4.0
+httpx==0.29.0

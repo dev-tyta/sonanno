@@ -12,6 +12,8 @@ GOOD_PROD = dict(
     email_backend="resend",
     resend_api_key="re_x",
     email_from="Sonanno <login@example.com>",
+    site_url="https://sonanno.example",
+    public_url="https://api.sonanno.example",
 )
 
 
@@ -31,6 +33,7 @@ def test_prod_settings_accept_a_proper_setup_and_name_the_postgres_driver():
     {"email_backend": "resend", "resend_api_key": ""},
     {"ai_enabled": True},
     {"session_delivery": "cookie", "allowed_origins": ""},
+    {"site_url": "http://sonanno.example"},
 ])
 def test_prod_refuses_unsafe_settings(change):
     with pytest.raises(ValueError):
@@ -59,6 +62,8 @@ def test_unknown_routes_use_the_common_error_shape(env):
 
 
 def test_cors_allows_the_site_and_nobody_else(env):
+    put = env.client.options("/v1/reviews/2026", headers={"Origin": "https://site.example", "Access-Control-Request-Method": "PUT"})
+    assert put.status_code == 200 and "PUT" in put.headers["access-control-allow-methods"]
     ok = env.client.options("/v1/letter", headers={"Origin": "https://site.example", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type"})
     assert ok.status_code == 200 and ok.headers["access-control-allow-origin"] == "https://site.example"
     no = env.client.options("/v1/letter", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
@@ -73,17 +78,17 @@ def test_prod_hides_the_api_docs(make_env):
     assert prod.docs_url is None and prod.openapi_url is None
 
 
-def test_the_client_address_comes_from_the_last_forwarded_hop_only_behind_a_proxy(make_env):
+def test_the_client_address_comes_from_x_real_ip_only_behind_a_proxy(make_env):
     from starlette.requests import Request
 
     from app.deps import client_ip
 
     def make(settings, xff):
-        scope = {"type": "http", "headers": [(b"x-forwarded-for", xff.encode())] if xff else [], "client": ("10.0.0.1", 1234), "method": "GET", "path": "/", "query_string": b""}
+        scope = {"type": "http", "headers": [(b"x-forwarded-for", b"9.9.9.9"), (b"x-real-ip", xff.encode())] if xff else [], "client": ("10.0.0.1", 1234), "method": "GET", "path": "/", "query_string": b""}
         return Request(scope)
 
     direct = Settings(env="test", database_url="sqlite://", trust_proxy=False)
     proxied = Settings(env="test", database_url="sqlite://", trust_proxy=True)
-    assert client_ip(make(direct, "1.2.3.4, 5.6.7.8"), direct) == "10.0.0.1"
-    assert client_ip(make(proxied, "1.2.3.4, 5.6.7.8"), proxied) == "5.6.7.8"  # a spoofed first entry is ignored
+    assert client_ip(make(direct, "5.6.7.8"), direct) == "10.0.0.1"
+    assert client_ip(make(proxied, "5.6.7.8"), proxied) == "5.6.7.8"  # Railway's edge overwrites X-Real-IP; X-Forwarded-For is ignored
     assert client_ip(make(proxied, ""), proxied) == "10.0.0.1"

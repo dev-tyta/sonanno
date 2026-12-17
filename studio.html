@@ -1,205 +1,123 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="round" data-ground="sky" data-buttons="solid" data-motion>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio | Sonanno</title>
-<meta name="description" content="Your own studio for a year in review: add coding hours, GitHub projects and what you mainly worked on.">
+<meta name="description" content="Check your lines, add what else made the year, pick the music, read your letter and share it.">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Studio | Sonanno">
-<meta property="og:description" content="Your own studio for a year in review: add coding hours, GitHub projects and what you mainly worked on.">
+<meta property="og:description" content="Check your lines, add what else made the year, pick the music, read your letter and share it.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="sonanno-api" content="">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#eef0f3">
-<meta name="site-kind" content="software">
-<meta name="page-type" content="software">
-<link rel="stylesheet" href="app/css/fonts.css">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
-<style>:root{--p-bg:#eef0f3;--p-surface:#e2e5ea;--p-ink:#0b0c0e;--p-muted:#5d6470;--p-accent:#1f2de6;--p-accent-ink:#fff;--p-action:#1f2de6;--p-action-ink:#fff;--p-inv-bg:#0b0c0e;--p-inv-surface:#17181a;--p-inv-ink:#eef0f3;--p-inv-muted:#8e8f92;--p-inv-accent:#eef0f3;--p-inv-accent-ink:#0b0c0e;--p-inv-action:#eef0f3;--p-inv-action-ink:#0b0c0e;--font-display:"Bricolage Grotesque", "Noto Sans", system-ui, sans-serif;--font-text:"Instrument Sans", "Noto Sans", system-ui, sans-serif;--font-mono:"DM Mono", "Noto Sans Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;--display-weight:400;--display-tracking:-0.03em;--display-tracking-xl:-0.04em;--display-stretch:96%}</style>
-<link rel="stylesheet" href="app/css/looks.css">
-<link rel="stylesheet" href="app/css/app.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="assets/fonts/looks/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/css/look-fonts.css">
+<link rel="stylesheet" href="app/css/site.css">
+<script defer src="app/js/review.js"></script>
+<script defer src="app/js/api.js"></script>
+<script defer src="app/js/keep.js"></script>
+<script defer src="app/js/sound.js"></script>
+<script defer src="app/js/vendor/qrcode.js"></script>
+<script defer src="app/js/qr.js"></script>
+<script defer src="app/js/cards/draw.js"></script>
+<script defer src="app/js/cards/record.js"></script>
+<script defer src="app/js/cards/receipt.js"></script>
+<script defer src="app/js/cards/postcards.js"></script>
+<script defer src="app/js/cards/merge.js"></script>
+<script defer src="app/js/cards/poster.js"></script>
+<script defer src="app/js/cards/garden.js"></script>
+<script defer src="app/js/site.js"></script>
+<script defer src="app/js/moves.js"></script>
+<script defer src="app/js/paint.js"></script>
+<script defer src="app/js/page.js"></script>
+<script defer src="app/js/pages/studio.js"></script>
 </head>
-<body>
-<header class="nav nav--split">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="index.html"><span class="mark" data-mark="dots" aria-hidden="true"></span>Sonanno</a>
-    <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="looks.html">Looks</a></div>
-      <div class="nav__item"><a class="nav__link" href="samples.html">Samples</a></div>
-      <div class="nav__item"><a class="nav__link" href="make.html">Make</a></div>
-      <div class="nav__item"><a class="nav__link" href="export.html">Export</a></div>
-      <div class="nav__item"><a class="nav__link" href="how.html">How it works</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="make.html">Make my review</a>
+<body class="shell studio-page">
+<header class="top"><a class="brand" href="index.html">Sonanno</a><nav class="who" aria-label="Account"><a class="plain" href="signin.html" data-signin>Sign in</a><a class="plain" href="studio.html" data-studio hidden>Studio</a></nav></header>
+<main class="page" id="top">
+  <div class="row"><h1>Studio</h1><p class="saved" id="saved" aria-live="polite"></p></div>
+  <p class="note" id="off" hidden>Studio needs sign-in, which is not switched on here yet. <a href="review.html">Play your year</a>.</p>
+  <div class="studio" id="work" hidden>
+    <aside class="preview" aria-label="How it looks">
+      <div class="chips" id="looks" role="group" aria-label="Look"></div>
+      <div class="frame" id="frame"></div>
+      <div class="row"><button class="tool" type="button" id="back" aria-label="Previous card">←</button><span id="at" class="note"></span><button class="tool" type="button" id="fwd" aria-label="Next card">→</button><a class="btn" href="review.html">Play</a></div>
+    </aside>
+    <div>
+      <section id="lines" aria-labelledby="h-lines">
+        <h2 id="h-lines">Your lines</h2>
+        <p>Every line is a card. Change the words, move them, take them out, or add a picture.</p>
+        <div class="row"><label class="field" style="flex-direction:row;align-items:center;gap:10px">The year<select id="year" class="tool"></select></label><a class="plain" href="questions.html#1">Change your word or months</a></div>
+        <div id="list" class="form" style="max-width:none"></div>
+        <div class="row"><button class="btn soft" type="button" id="add">Add a line</button></div>
+        <p class="note" id="elsewhere"></p>
+        <div id="left-box" class="box" hidden><h3>Left out</h3><p class="note">The sorting was not sure about these. Add any that belong.</p><div id="left" class="form" style="max-width:none"></div></div>
+      </section>
+      <section id="addons" aria-labelledby="h-addons">
+        <h2 id="h-addons">What else made the year</h2>
+        <div id="addon-list" class="form" style="max-width:none"></div>
+        <div class="chips" id="kinds"></div>
+        <div class="row" id="connect"></div>
+        <label class="field">Wrote about your year somewhere? Its link becomes a code on the last card.<input id="full" maxlength="220" inputmode="url" placeholder="yourblog.com/my-2026"></label>
+        <p class="error" id="full-error"></p>
+      </section>
+      <section id="sound" aria-labelledby="h-sound">
+        <h2 id="h-sound">Sound</h2>
+        <label class="toggle"><input type="radio" name="snd" value="made"> Music made from your months. Free to post anywhere.</label>
+        <label class="toggle"><input type="radio" name="snd" value="own"> Your own song</label>
+        <div id="own-song" class="form" hidden>
+          <label class="tool">Choose a song<input type="file" accept="audio/*" id="song" hidden></label>
+          <p id="song-name" class="note"></p>
+          <label class="field">Start from <output id="from">0:00</output><input type="range" id="at-s" min="0" max="0" step="1" value="0"></label>
+          <div class="row"><button class="tool" type="button" id="listen">Listen</button></div>
+          <p class="note">The song stays on this device. It is in your video, but not on your link or page. Instagram and TikTok may mute a song you don't own.</p>
+        </div>
+      </section>
+      <section id="letter" aria-labelledby="h-letter">
+        <h2 id="h-letter">Your letter</h2>
+        <p>Your year writes to you, from the lines you kept. Leave out any part you don't want.</p>
+        <div id="letter-body" class="letter-text"></div>
+        <div class="row"><button class="btn" type="button" id="write">Write my letter</button></div>
+        <p class="note" id="letter-note"></p>
+      </section>
+      <section id="share" aria-labelledby="h-share">
+        <h2 id="h-share">Share</h2>
+        <h3>Video</h3>
+        <div class="row"><button class="btn" type="button" id="vid">Make my video</button><button class="btn soft" type="button" id="pic">Send a picture instead</button></div>
+        <progress id="prog" max="1" value="0" hidden></progress>
+        <p class="note" id="vid-note">It plays while it records, so a minute takes a minute. Keep this tab open.</p>
+        <h3>Link</h3>
+        <label class="toggle"><input type="checkbox" id="link-on"> A link that anyone you send it to can open</label>
+        <div id="link-box" class="form" hidden>
+          <input class="code" style="min-height:0" readonly id="link-url" aria-label="Your link">
+          <div class="row"><button class="tool" type="button" id="copy">Copy</button><a class="tool" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn" type="button" id="update" hidden>Update my link</button></div>
+          <p class="note" id="link-note"></p>
+        </div>
+        <h3>Your own website</h3>
+        <div class="row"><button class="btn soft" type="button" id="dl">Download the page</button></div>
+        <p class="note">One file with your cards, music and letter inside. It works without us.</p>
+        <div id="embed-box" class="form" hidden>
+          <p>Or paste this where your site allows it:</p><textarea class="code" readonly id="embed" aria-label="Code for your site"></textarea>
+          <p>Where frames are not allowed, a GitHub profile for one, use a picture that links:</p><textarea class="code" readonly id="md" aria-label="Picture that links"></textarea>
+        </div>
+        <p class="error" id="share-error" role="alert"></p>
+      </section>
+      <section aria-labelledby="h-you">
+        <h2 id="h-you">You</h2>
+        <p id="you"></p>
+        <div class="row"><button class="btn soft" type="button" id="out">Sign out</button><a class="plain" href="privacy.html">What we keep, and deleting it</a></div>
+      </section>
     </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
   </div>
-</header>
-<main id="top" class="ap"><div class="ap-root">
-<section class="hero hero--ap" data-enter><div class="wrap"><div class="ap-head">
-    <h1>Your studio</h1>
-    <p>Everything for your own year in review on one page: your writing, a look, and the details only you can add, like coding hours and the projects you mainly worked on. Not linked from the home page.</p>
-  </div></div></section>
-<div class="wrap"><div class="callout" role="note"><p><strong>Unlisted, not private.</strong> This page is not linked from the home page and asks search engines to skip it, but anyone with the address can open it. What you enter stays in your own browser and nobody else sees it.</p></div>
-
-    <div class="mk">
-    <div class="mk__panel">
-      <div class="mtabs" role="tablist" aria-label="How to start">
-        <button class="tabbtn" role="tab" type="button" id="tab-paste" aria-selected="true" aria-controls="pane-paste">Paste your writing</button>
-        <button class="tabbtn" role="tab" type="button" id="tab-details" aria-selected="false" aria-controls="pane-details" tabindex="-1">Fill in details</button>
-      </div>
-
-      <div id="pane-paste" role="tabpanel" aria-labelledby="tab-paste" class="fgroup">
-        <div class="field field--full"><label for="f-text">Your writing</label>
-          <textarea id="f-text" rows="11" autocomplete="off" spellcheck="true" placeholder="A blog post, a journal, a list or answers to year-end questions."></textarea>
-          <span class="hint">100 words or more works best. Month names and real numbers make the cards better.</span></div>
-        <div class="field"><label for="f-sample">Or start from a sample</label>
-          <select id="f-sample"><option value="">Choose a sample</option></select></div>
-      </div>
-
-      <div id="pane-details" role="tabpanel" aria-labelledby="tab-details" class="fgroup" hidden>
-        <div class="fgrid">
-          <div class="field field--full"><label for="d-wins">Things you finished or are proud of <span class="hint">(one per line)</span></label><textarea id="d-wins" rows="5" autocomplete="off"></textarea></div>
-          <div class="field field--full"><label for="d-hard">Something that was hard</label><input id="d-hard" type="text" autocomplete="off"></div>
-          <div class="field"><label for="d-month">Your biggest month</label>
-            <select id="d-month"><option value="">Not sure</option></select></div>
-          <div class="field"><label for="d-number">A number from your year</label><input id="d-number" type="text" autocomplete="off" placeholder="For example: 42 runs"></div>
-          <div class="field"><label for="d-person">Someone who mattered <span class="hint">(first name)</span></label><input id="d-person" type="text" autocomplete="off"></div>
-          <div class="field"><label for="d-ahead">What you want next</label><input id="d-ahead" type="text" autocomplete="off"></div>
-        </div>
-      </div>
-
-      <div class="fgrid">
-        <div class="field"><label for="f-name">Your name <span class="hint">(optional)</span></label><input id="f-name" type="text" autocomplete="given-name"></div>
-        <div class="field"><label for="f-year">Year</label><input id="f-year" type="number" inputmode="numeric" min="1990" max="2100"></div>
-      </div>
-
-      <div class="field field--full"><label for="f-link">Link to your full year in review <span class="hint">(optional)</span></label>
-        <input id="f-link" type="url" inputmode="url" autocomplete="off" placeholder="https://yoursite.com/2026-in-review" aria-describedby="f-link-hint">
-        <span class="hint" id="f-link-hint">Where people can read the original. It shows as a button under the letter, on your exported page and on the video card.</span>
-        <label class="qrcheck" for="f-qr"><input type="checkbox" id="f-qr" checked> Add a QR code for it, so people can scan it from a picture or a video</label>
-        <p class="field__error" id="f-link-err" hidden>Use a web address that starts with http or https, or a domain like example.com/2026.</p></div>
-
-            <div class="ad-wrap" id="addons">
-        <div class="ad-head">
-          <h2 class="ap-h2">Add your own details</h2>
-          <p class="muted t-small">Optional. Each one becomes an extra card in every look, in the video, in the picture card and on your exported page. Nothing leaves this browser except the two lookups you start yourself.</p>
-        </div>
-
-        <div class="ad" id="ad-hours-box">
-          <div class="ad-top"><h3>Coding hours</h3><label class="ad-on"><input type="checkbox" id="ad-on-hours" checked> Show this card</label></div>
-          <div class="field field--full"><label for="ad-waka-url">WakaTime share link <span class="hint">(JSON)</span></label>
-            <input id="ad-waka-url" type="url" inputmode="url" autocomplete="off" placeholder="https://wakatime.com/share/@yourname/…json">
-            <span class="hint">In WakaTime open Share, then Embeddable Charts. Pick Coding Activity, the JSON format and a range of Last Year, then paste the link it gives you. Never paste your API key here.</span></div>
-          <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-waka-read">Read my hours</button></div>
-          <details class="ad-more"><summary>The link does not load? Paste the JSON instead</summary>
-            <div class="field field--full"><label for="ad-waka-json">The JSON from that link</label><textarea id="ad-waka-json" rows="4" autocomplete="off" spellcheck="false"></textarea></div>
-            <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-waka-parse">Use this JSON</button></div>
-          </details>
-          <div class="field"><label for="ad-hours">Or type your hours for the year</label><input id="ad-hours" type="number" inputmode="numeric" min="0" max="8784" placeholder="For example: 1240"></div>
-          <p class="status" id="ad-waka-out" role="status"></p>
-        </div>
-
-        <div class="ad" id="ad-gh-box">
-          <div class="ad-top"><h3>GitHub projects</h3><label class="ad-on"><input type="checkbox" id="ad-on-shipped" checked> Show this card</label></div>
-          <div class="fgrid">
-            <div class="field"><label for="ad-gh-user">GitHub username</label><input id="ad-gh-user" type="text" autocomplete="off" spellcheck="false" placeholder="yourname"></div>
-            <div class="field"><label>&nbsp;</label><button class="btn btn--secondary" type="button" id="ad-gh-read">Read my public repos</button></div>
-          </div>
-          <label class="ad-on"><input type="checkbox" id="ad-gh-forks"> Include forks</label>
-          <p class="status" id="ad-gh-out" role="status"></p>
-          <div id="ad-gh-list" class="ad-repos" hidden></div>
-          <p class="muted t-small">This reads your public repos once, from GitHub. It counts repos you pushed to this year, not commits, and it cannot see private work. Add that under What I mainly worked on.</p>
-        </div>
-
-        <div class="ad" id="ad-proj-box">
-          <div class="ad-top"><h3>What I mainly worked on</h3><label class="ad-on"><input type="checkbox" id="ad-on-status" checked> Show this card</label></div>
-          <p class="muted t-small">Up to six. Say what each one is and where it stands right now.</p>
-          <div id="ad-projects"></div>
-          <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-add">Add a project</button><button class="btn btn--secondary btn--sm" type="button" id="ad-example">Load a fictional example</button></div>
-        </div>
-
-        <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="ad-clear">Remove all add-ons</button><button class="btn btn--secondary btn--sm" type="button" id="ad-demo" hidden>Use dev-tyta from my portfolio address</button></div>
-      </div>
-
-      <div class="fgroup"><span class="label" id="mood-l">Mood of the soundtrack</span><div class="chips" role="group" aria-labelledby="mood-l" id="mood-chips"></div></div>
-      <div class="fgroup"><span class="label" id="look-l">Look</span><div class="chips" role="group" aria-labelledby="look-l" id="look-chips"></div></div>
-
-      <div class="btn-row">
-        <button class="btn btn--primary" type="button" id="go">Make my review</button>
-        <button class="btn btn--secondary" type="button" id="clear">Clear</button>
-      </div>
-      <p class="status" id="status" role="status"></p>
-
-      <div class="found" id="found" hidden>
-        <h3>What Sonanno found</h3>
-        <dl id="found-dl"></dl>
-      </div>
-
-      <div class="letterbox fgroup" id="letterbox" hidden>
-        <label class="label" for="f-letter">Your closing letter</label>
-        <textarea id="f-letter" rows="12"></textarea>
-        <p class="muted t-small">The letter is assembled from your own sentences and plain templates. It is not written by an AI, so read it through and change anything that does not sound like you.</p>
-        <div class="btn-row"><button class="btn btn--secondary btn--sm" type="button" id="letter-reset">Rewrite from my words</button></div>
-      </div>
-
-      <div class="out" id="out" hidden>
-        <div class="btnbox">
-          <a class="btn btn--primary" id="to-export" href="export.html">Export to my site</a>
-          <button class="btn btn--secondary" type="button" id="png">Save this card as a picture</button>
-          <button class="btn btn--secondary" type="button" id="copy">Copy as text</button>
-        </div>
-        <p class="muted t-small">Export makes a page for your own website, or a video with the music.</p>
-      </div>
-    </div>
-
-    <div class="mk__stage">
-      <div class="pv pv--sticky">
-        <div id="mk-deck" aria-label="Live preview"></div>
-        <div class="deck-ctl">
-          <button class="btn btn--secondary btn--sm" type="button" id="mk-prev">Back</button>
-          <button class="btn btn--secondary btn--sm" type="button" id="mk-next">Next</button>
-          <button class="btn btn--primary btn--sm" type="button" id="mk-play" aria-pressed="false">Play with music</button>
-        </div>
-        <p class="pv-note" id="mk-note"></p>
-      </div>
-    </div>
-  </div></div>
-</div></main>
-<footer class="footer ap-footer" id="contact">
-  <div class="wrap">
-    <div class="grid">
-      <div class="span-6 stack-5"><a class="footer__mark" href="index.html"><span class="mark" data-mark="dots" aria-hidden="true"></span>Sonanno</a><p class="muted">Year in review, with music and a letter. Everything runs in your browser. Nothing you write is uploaded.</p></div>
-      <div class="span-3 start-7 footer__col"><h3>Make</h3><ul><li><a href="looks.html">Looks</a></li><li><a href="samples.html">Samples</a></li><li><a href="make.html">Make my review</a></li></ul></div>
-      <div class="span-3 footer__col"><h3>Share</h3><ul><li><a href="export.html">Export to your site</a></li><li><a href="how.html">How it works</a></li></ul></div>
-    </div>
-    <div class="footer__legal"><span>&copy; 2026 Sonanno</span><a href="https://github.com/dev-tyta/sonanno" target="_blank" rel="noopener noreferrer">Source on GitHub</a></div>
-  </div>
-</footer>
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script src="app/js/analyze.js"></script>
-<script src="app/js/samples.js"></script>
-<script src="app/js/looks.js"></script>
-<script src="app/js/sound.js"></script>
-<script src="app/js/extras.js"></script>
-<script src="app/js/vendor/qrcode.js"></script>
-<script src="app/js/qr.js"></script>
-<script src="app/js/store.js"></script>
-<script src="app/js/video.js"></script>
-<script src="app/js/pages/make-page.js"></script>
-<script src="app/js/pages/studio-page.js"></script>
+  <dialog id="clash">
+    <h2>This year changed somewhere else</h2>
+    <p>Another phone or tab saved it after this one. Which should we keep?</p>
+    <div class="row"><button class="btn" value="here" type="button">This one</button><button class="btn soft" value="saved" type="button">The saved one</button></div>
+  </dialog>
+</main>
 </body>
 </html>

@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from ..config import Settings
-from ..models import AuthSession, OtpCode, User
+from ..models import AiRequest, AuthSession, OtpCode, Review, SharePicture, User
 from ..security import keyed_hash, new_code, new_token, same, sha256_hex
 from .email import EmailError, EmailSender
 
@@ -54,19 +54,19 @@ def request_code(db: Session, settings: Settings, sender: EmailSender, email: st
         if wait > 0:
             raise RateLimited(math.ceil(wait))
 
-    hour_ago = now - timedelta(hours=1)
+    hour, day = timedelta(hours=1), timedelta(days=1)
     ih = ip_hash(settings, ip)
-    for col, value, cap in (
-        (OtpCode.email, email, settings.otp_per_email_per_hour),
-        (OtpCode.ip_hash, ih, settings.otp_per_ip_per_hour),
+    for col, value, cap, window in (
+        (OtpCode.email, email, settings.otp_per_email_per_hour, hour),
+        (OtpCode.ip_hash, ih, settings.otp_per_ip_per_hour, hour),
+        (OtpCode.ip_hash, ih, settings.otp_per_ip_per_day, day),
     ):
-        n = db.scalar(select(func.count()).select_from(OtpCode).where(col == value, OtpCode.created_at > hour_ago))
+        n = db.scalar(select(func.count()).select_from(OtpCode).where(col == value, OtpCode.created_at > now - window))
         if n >= cap:
-            oldest = _oldest_in_window(db, col, value, hour_ago)
-            raise RateLimited(((oldest + timedelta(hours=1)) - now).total_seconds() if oldest else 3600)
+            oldest = _oldest_in_window(db, col, value, now - window)
+            raise RateLimited(((oldest + window) - now).total_seconds() if oldest else window.total_seconds())
 
-    day_ago = now - timedelta(days=1)
-    if db.scalar(select(func.count()).select_from(OtpCode).where(OtpCode.created_at > day_ago)) >= settings.otp_global_per_day:
+    if db.scalar(select(func.count()).select_from(OtpCode).where(OtpCode.created_at > now - day)) >= settings.otp_global_per_day:
         raise RateLimited(3600)
 
     # only the newest code works
@@ -90,7 +90,7 @@ def request_code(db: Session, settings: Settings, sender: EmailSender, email: st
         raise
 
 
-def verify_code(db: Session, settings: Settings, email: str, code: str, now: datetime) -> User:
+def verify_code(db: Session, settings: Settings, email: str, code: str, now: datetime, name: str = "") -> User:
     row = db.scalar(
         select(OtpCode)
         .where(OtpCode.email == email, OtpCode.consumed_at.is_(None), OtpCode.expires_at > now)
@@ -123,6 +123,8 @@ def verify_code(db: Session, settings: Settings, email: str, code: str, now: dat
         db.add(user)
     else:
         user.last_login_at = now
+    if name:
+        user.name = name
     db.commit()
     return user
 
@@ -158,4 +160,15 @@ def find_session(db: Session, token: str, now: datetime) -> tuple[AuthSession, U
 
 def revoke_session(db: Session, token: str) -> None:
     db.execute(delete(AuthSession).where(AuthSession.token_hash == sha256_hex(token)))
+    db.commit()
+
+
+def delete_account(db: Session, user: User) -> None:
+    """Everything at once. Counters keep their numbers but no longer point at anyone."""
+    db.execute(delete(SharePicture).where(SharePicture.review_id.in_(select(Review.id).where(Review.user_id == user.id))))
+    db.execute(delete(Review).where(Review.user_id == user.id))
+    db.execute(update(AiRequest).where(AiRequest.user_id == user.id).values(user_id=None))
+    db.execute(update(OtpCode).where(OtpCode.email == user.email).values(email=""))
+    db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+    db.execute(delete(User).where(User.id == user.id))
     db.commit()

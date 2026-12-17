@@ -15,7 +15,7 @@ def test_migrations_build_the_same_tables_as_the_models_and_can_be_undone(tmp_pa
     cfg = Config(str(ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(ROOT / "migrations"))
     command.upgrade(cfg, "head")
-    assert {"users", "otp_codes", "auth_sessions", "ai_requests"} <= set(inspect(create_engine(f"sqlite:///{db}")).get_table_names())
+    assert {"users", "otp_codes", "auth_sessions", "ai_requests", "reviews", "share_pictures"} <= set(inspect(create_engine(f"sqlite:///{db}")).get_table_names())
     command.check(cfg)  # raises if the models have drifted from the migrations
     command.downgrade(cfg, "base")
     assert set(inspect(create_engine(f"sqlite:///{db}")).get_table_names()) <= {"alembic_version"}

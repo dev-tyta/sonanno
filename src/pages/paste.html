@@ -1,0 +1,14 @@
+<!--{"title": "Paste your review | Sonanno", "desc": "Already wrote about your year? Paste it and we sort it into cards. Your words stay your words.", "plain": true, "noindex": true, "bodyClass": "shell sky", "scripts": ["app/js/review.js", "app/js/api.js", "app/js/paste.js", "app/js/site.js", "app/js/pages/paste.js"]}-->
+<!--@top-->
+<main class="page" id="top">
+  <h1>Paste your review</h1>
+  <div class="box warm">
+    <p><b>How this works.</b> Your writing goes to our server once, where an AI sorts each sentence: something you finished, the best part, a hard part, a person, a lesson, a hope. It never rewrites a word. We keep only the lines you keep, and the rest is gone once it is sorted.</p>
+  </div>
+  <form class="form" id="paste" style="max-width:none">
+    <label class="field">Your writing, up to 20,000 letters<textarea class="big-text" name="text" maxlength="20000" spellcheck="true"></textarea></label>
+    <p class="note" id="count"></p>
+    <div class="row"><button class="btn">Sort it</button><button class="plain" type="button" id="old" hidden>Use the writing you saved here before</button></div>
+    <p class="error" role="alert"></p>
+  </form>
+</main>

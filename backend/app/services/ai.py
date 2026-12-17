@@ -23,7 +23,7 @@ class AIError(Exception):
 class AIClient(Protocol):
     model: str
 
-    def generate(self, messages: list[dict], schema: dict) -> str: ...
+    def generate(self, messages: list[dict], schema: dict, max_tokens: int = 900, temperature: float = 0.6) -> str: ...
 
 
 class CloudflareAI:
@@ -34,23 +34,19 @@ class CloudflareAI:
         model: str,
         timeout: float = 30.0,
         transport: httpx.BaseTransport | None = None,
-        max_tokens: int = 900,
-        temperature: float = 0.6,
         api_base: str = "https://api.cloudflare.com/client/v4",
     ):
         self.model = model
         self._url = f"{api_base.rstrip('/')}/accounts/{account_id}/ai/run/{model}"
         self._token = api_token
-        self._max_tokens = max_tokens
-        self._temperature = temperature
         self._client = httpx.Client(transport=transport, timeout=timeout)
 
-    def generate(self, messages: list[dict], schema: dict) -> str:
+    def generate(self, messages: list[dict], schema: dict, max_tokens: int = 900, temperature: float = 0.6) -> str:
         payload = {
             "messages": messages,
             "response_format": {"type": "json_schema", "json_schema": schema},
-            "max_tokens": self._max_tokens,
-            "temperature": self._temperature,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
         }
         try:
             r = self._client.post(self._url, headers={"Authorization": f"Bearer {self._token}"}, json=payload)
