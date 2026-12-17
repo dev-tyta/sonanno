@@ -23,7 +23,7 @@ class AIError(Exception):
 class AIClient(Protocol):
     model: str
 
-    def generate(self, messages: list[dict], schema: dict, max_tokens: int = 900, temperature: float = 0.6) -> str: ...
+    def generate(self, messages: list[dict], schema: dict | None = None, max_tokens: int = 900, temperature: float = 0.6) -> str: ...
 
 
 class CloudflareAI:
@@ -41,13 +41,13 @@ class CloudflareAI:
         self._token = api_token
         self._client = httpx.Client(transport=transport, timeout=timeout)
 
-    def generate(self, messages: list[dict], schema: dict, max_tokens: int = 900, temperature: float = 0.6) -> str:
-        payload = {
-            "messages": messages,
-            "response_format": {"type": "json_schema", "json_schema": schema},
-            "max_tokens": max_tokens,
-            "temperature": temperature,
-        }
+    def generate(self, messages: list[dict], schema: dict | None = None, max_tokens: int = 900, temperature: float = 0.6) -> str:
+        """schema switches on JSON mode. Plain text is used for the letter and sorting: in JSON mode the models drop quotation marks."""
+        payload = {"messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+        if "gpt-oss" in self.model:  # these think before writing; on "low" they leave room in max_tokens for the answer
+            payload["reasoning_effort"] = "low"
+        if schema:
+            payload["response_format"] = {"type": "json_schema", "json_schema": schema}
         try:
             r = self._client.post(self._url, headers={"Authorization": f"Bearer {self._token}"}, json=payload)
         except httpx.HTTPError as e:

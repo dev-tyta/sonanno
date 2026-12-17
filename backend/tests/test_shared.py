@@ -86,10 +86,11 @@ def test_words_with_markup_stay_words_on_the_page(env):
     c = copy.deepcopy(CONTENT)
     c["lines"][0]["title"] = "</script><script>alert(1)</script>"
     token = env.sign_in()["token"]
-    env.save(token, c, name="<b>Ada</b>")
+    env.save(token, c, name="<b>Ada</b>__DATA__")
     slug = share(env, token).json()["url"].rsplit("/", 1)[1]
     page = env.client.get(f"/y/{slug}").text
     assert "<script>alert" not in page and "<b>Ada" not in page
+    assert page.count('"review"') == 1  # the placeholder in the name stayed words
     assert "\\u003c/script\\u003e" in page
 
 

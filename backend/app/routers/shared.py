@@ -43,13 +43,11 @@ def page(slug: str, request: Request, db: Session = Depends(get_db), settings: S
     data = {**copy, "pictures": {str(n): f"{here}/{n}.jpg" for n in pictures}, "mine": f"{here}/mine"}
     who = copy["review"]["name"]
     title = html.escape(f"{who}’s {row.year}" if who else f"A year: {row.year}")
-    out = (TEMPLATE.read_text(encoding="utf-8")
-           .replace("__SITE__", settings.site_url)
-           .replace("__TITLE__", title)
-           .replace("__URL__", here)
-           .replace("__DATA__", _json(data)))
+    # one pass, so words in a name that look like a placeholder ("__DATA__") stay words
+    fill = {"__SITE__": settings.site_url, "__TITLE__": title, "__URL__": here, "__DATA__": _json(data)}
+    out = re.sub(r"__(SITE|TITLE|URL|DATA)__", lambda m: fill[m.group(0)], TEMPLATE.read_text(encoding="utf-8"))
     csp = (f"default-src 'none'; script-src {settings.site_url}; style-src {settings.site_url} 'unsafe-inline'; font-src {settings.site_url}; "
-           f"img-src {settings.public_url} {settings.site_url} data: blob:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'")
+           f"img-src {settings.public_url} {settings.site_url} data: blob:; media-src {settings.site_url} blob:; connect-src 'none'; base-uri 'none'; form-action 'none'")
     return HTMLResponse(out, headers={"Content-Security-Policy": csp, "X-Robots-Tag": "noindex", "Cache-Control": "no-cache"})
 
 

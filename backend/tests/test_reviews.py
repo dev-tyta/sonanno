@@ -97,3 +97,12 @@ def test_the_name_can_be_given_at_sign_in(env):
     env.client.post("/v1/auth/otp/request", json={"email": "k@example.com"})
     r = env.client.post("/v1/auth/otp/verify", json={"email": "k@example.com", "code": env.sender.code, "name": " Kemi\n"})
     assert r.json()["user"] == {"email": "k@example.com", "name": "Kemi"}
+
+
+def test_only_this_year_and_last_can_be_written_or_shared(env):
+    token = env.sign_in()["token"]
+    assert env.save(token, year=2025).status_code == 200
+    r = env.save(token, year=2020)
+    assert r.status_code == 422 and r.json()["error"]["code"] == "year_closed"
+    assert env.save(token, year=2027).status_code == 422
+    assert env.client.get("/v1/reviews/2020", headers=env.auth(token)).status_code == 404  # reading is still allowed

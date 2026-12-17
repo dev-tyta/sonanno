@@ -146,39 +146,42 @@
     return api;
   }
 
-  /* the music for a review: the person's own song when they chose one on this device, else the tune made from their months.
-     Same shape as a soundtrack: start, stop, setIntensity, stream. The song starts at the minute they picked and fades out over its last two seconds */
-  function music(r, seconds) {
+  /* the music for a review: the person's own song (this device only), a track from the library, or the tune made from their months.
+     Same shape as a soundtrack: start, stop, setIntensity, stream. A song starts where they chose; a library track rises and falls with the months.
+     Both fade out over the last two seconds of the show. src overrides where the track is fetched from (the downloaded page carries it inside). */
+  function music(r, seconds, src) {
     var made = createSoundtrack({ mood: S.review.mood(r.months), seed: S.review.seed(r) });
-    if (!(r.sound && r.sound.own && S.keep)) return made;
-    var ctx = null, el = null, gain = null, dest = null, ready = null, began = 0;
+    var own = !!(r.sound && r.sound.own && S.keep), track = !own && r.track && S.tracks && S.tracks.find(r.track);
+    if (!own && !track) return made;
+    var ctx = null, el = null, level = null, fade = null, dest = null, ready = null, began = 0, from = own ? (r.sound.at || 0) : 0;
     function load() {
-      return (ready = ready || S.keep.get('song').then(function (blob) {
-        if (!blob) return null;
+      return (ready = ready || (own ? S.keep.get('song').then(function (b) { return b && URL.createObjectURL(b); }) : Promise.resolve(src || track.file)).then(function (url) {
+        if (!url) return null;
         ctx = new (root.AudioContext || root.webkitAudioContext)();
-        el = new Audio(URL.createObjectURL(blob)); el.preload = 'auto';
-        gain = ctx.createGain(); dest = ctx.createMediaStreamDestination();
-        var src = ctx.createMediaElementSource(el); src.connect(gain); gain.connect(ctx.destination); gain.connect(dest);
+        el = new Audio(); if (!own) el.crossOrigin = 'anonymous'; el.preload = 'auto'; el.src = url;
+        level = ctx.createGain(); fade = ctx.createGain(); dest = ctx.createMediaStreamDestination();
+        ctx.createMediaElementSource(el).connect(level); level.connect(fade); fade.connect(ctx.destination); fade.connect(dest);
         return el;
       }).catch(function () { return null; }));
     }
-    var own = {
+    return {
       start: function () {
         return load().then(function (a) {
           if (!a) return made.start();
-          if (!began) { a.currentTime = r.sound.at || 0; began = 1; }
-          gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(1, ctx.currentTime);
-          if (seconds) gain.gain.setValueAtTime(1, ctx.currentTime + Math.max(0, seconds - (a.currentTime - (r.sound.at || 0)) - 2)), gain.gain.linearRampToValueAtTime(0, ctx.currentTime + Math.max(0.1, seconds - (a.currentTime - (r.sound.at || 0))));
+          if (!began) { a.currentTime = from; began = 1; }
+          var now = ctx.currentTime, left = seconds ? Math.max(0.1, seconds - (a.currentTime - from)) : 0;
+          fade.gain.cancelScheduledValues(now); fade.gain.setValueAtTime(0, now); fade.gain.linearRampToValueAtTime(1, now + 0.6);
+          if (left) { fade.gain.setValueAtTime(1, now + Math.max(0.7, left - 2)); fade.gain.linearRampToValueAtTime(0, now + left); }
           return ctx.resume().then(function () { return a.play(); });
         });
       },
       stop: function () { if (el) el.pause(); else made.stop(); },
       restart: function () { began = 0; },
-      setIntensity: function () { /* a song keeps its own loudness */ },
+      /* x is 0 to 1: how good the month on the card was. A song of their own keeps its loudness */
+      setIntensity: function (x) { if (level && !own) level.gain.setTargetAtTime(0.45 + 0.55 * Math.max(0, Math.min(1, x)), ctx.currentTime, 0.5); },
       load: load,
       get stream() { return dest ? dest.stream : made.stream; }
     };
-    return own;
   }
 
   S.music = music;

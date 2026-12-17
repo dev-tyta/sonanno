@@ -92,3 +92,37 @@ def test_the_client_address_comes_from_x_real_ip_only_behind_a_proxy(make_env):
     assert client_ip(make(direct, "5.6.7.8"), direct) == "10.0.0.1"
     assert client_ip(make(proxied, "5.6.7.8"), proxied) == "5.6.7.8"  # Railway's edge overwrites X-Real-IP; X-Forwarded-For is ignored
     assert client_ip(make(proxied, ""), proxied) == "10.0.0.1"
+
+
+def test_supabase_transaction_pooler_gets_no_prepared_statements():
+    from app.db import connect_args
+
+    assert connect_args("postgresql+psycopg://postgres.abc:pw@aws-0-eu-west-1.pooler.supabase.com:6543/postgres") == {"prepare_threshold": None}
+    assert connect_args("postgresql+psycopg://postgres.abc:pw@aws-0-eu-west-1.pooler.supabase.com:5432/postgres") == {}
+    assert Settings(**{**GOOD_PROD, "database_url": "postgresql://u:p@db.abc.supabase.co:5432/postgres?sslmode=require"}).sqlalchemy_url.endswith("?sslmode=require")
+
+
+def test_the_server_can_serve_the_site_on_the_same_address(make_env, tmp_path):
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html><title>Sonanno</title>")
+    (tmp_path / "404.html").write_text("<!doctype html><title>Not here</title>")
+    (tmp_path / "assets" / "f.woff2").write_bytes(b"font")
+    env = make_env(static_dir=str(tmp_path))
+    home = env.client.get("/")
+    assert home.status_code == 200 and "Sonanno" in home.text
+    assert "script-src 'self'" in home.headers["content-security-policy"] and home.headers["cache-control"] == "no-cache"
+    assert home.headers["x-frame-options"] == "DENY"
+    assert env.client.get("/assets/f.woff2").headers["cache-control"].endswith("immutable")
+    missing = env.client.get("/no-such-page")
+    assert missing.status_code == 404 and "Not here" in missing.text
+    me = env.client.get("/v1/me")  # the API still answers as the API
+    assert me.status_code == 401 and me.json()["error"]["code"] == "not_signed_in" and "content-security-policy" not in me.headers
+
+
+def test_on_fly_the_visitor_address_comes_from_fly_client_ip():
+    from starlette.requests import Request
+
+    from app.deps import client_ip
+
+    scope = {"type": "http", "headers": [(b"fly-client-ip", b"7.7.7.7"), (b"x-forwarded-for", b"9.9.9.9")], "client": ("10.0.0.1", 1), "method": "GET", "path": "/", "query_string": b""}
+    assert client_ip(Request(scope), Settings(env="test", database_url="sqlite://", trust_proxy=True)) == "7.7.7.7"

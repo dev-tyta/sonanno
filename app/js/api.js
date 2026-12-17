@@ -6,9 +6,10 @@
   const meta = root.document && document.querySelector('meta[name=sonanno-api]');
   /* on this computer only, a server address can also come from localStorage 'sonanno:api', so local tries need no rebuild */
   const local = () => { try { return root.location && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? localStorage.getItem('sonanno:api') : ''; } catch (e) { return ''; } };
-  const base = ((meta && meta.content) || local() || '').replace(/\/+$/, '');
+  const raw = (meta && meta.content) || local() || '', base = raw === '/' ? '' : raw.replace(/\/+$/, ''); // "/": the server shares this address
   const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   const set = (t) => { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) { /* private mode: signed in for this page only */ } };
+  const signedIn = () => !!(raw && get());
 
   class ApiError extends Error {
     constructor(status, body) { super((body && body.error && body.error.message) || 'Something went wrong. Try again.'); this.status = status; this.code = body && body.error ? body.error.code : 'network'; this.body = body || {}; }
@@ -18,7 +19,8 @@
   async function call(method, path, body) {
     let res;
     try {
-      res = await fetch(base + path, { method, headers: { ...(get() ? { Authorization: 'Bearer ' + get() } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      const t = get(), bearer = t && t !== 'cookie'; // on the same address the server keeps the sign-in in a cookie the page cannot read
+      res = await fetch(base + path, { method, credentials: base ? 'omit' : 'same-origin', headers: { ...(bearer ? { Authorization: 'Bearer ' + t } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
     } catch (e) { throw new ApiError(0, { error: { code: 'offline', message: 'No connection. Your work is kept on this device.' } }); }
     const out = res.status === 204 ? {} : await res.json().catch(() => ({}));
     if (res.status === 401) set(null);
@@ -27,7 +29,7 @@
   }
 
   const ask = (email) => call('POST', '/v1/auth/otp/request', { email });
-  async function verify(email, code, name) { const out = await call('POST', '/v1/auth/otp/verify', { email, code, name }); set(out.token); return out.user; }
+  async function verify(email, code, name) { const out = await call('POST', '/v1/auth/otp/verify', { email, code, name }); set(out.token || 'cookie'); return out.user; }
   /* signing out also clears this device, so the next person on a shared computer sees nothing */
   async function signOut() {
     try { await call('POST', '/v1/auth/logout'); } catch (e) { /* the token goes either way */ }
@@ -37,5 +39,5 @@
     try { localStorage.removeItem('sonanno:left'); } catch (e) { /* nothing kept */ }
   }
 
-  S.api = { on: !!base, base, ApiError, call, ask, verify, signOut, signedIn: () => !!(base && get()), me: () => call('GET', '/v1/me') };
+  S.api = { on: !!raw, base, ApiError, call, ask, verify, signOut, signedIn, me: () => call('GET', '/v1/me') };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

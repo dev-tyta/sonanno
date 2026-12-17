@@ -30,7 +30,23 @@ python3 -m http.server 8765     # then open http://127.0.0.1:8765
 
 With the server running locally (`backend/README.md`), build with its address so sign-in works: `SONANNO_API=http://127.0.0.1:8788 node tools/build.mjs`. Commit pages built **without** `SONANNO_API`; CI checks they match.
 
-## Deploy the site on Cloudflare
+## Deploy on Fly.io (site and server together)
+
+One Fly app serves the site and the API from one address, so sign-in uses an HttpOnly cookie. The `Dockerfile` at the top builds the site with `SONANNO_API=/` and puts it inside the Python server's image; `fly.toml` holds the settings that are not secret. The database is Supabase (`backend/README.md`, "Supabase as the database").
+
+```bash
+fly auth login
+fly apps create sonanno                 # the name in fly.toml; change both if it is taken
+fly secrets set -a sonanno --stage \
+  SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')" \
+  DATABASE_URL='postgresql://…pooler.supabase.com:5432/postgres?sslmode=require' \
+  RESEND_API_KEY=… CF_ACCOUNT_ID=… CF_API_TOKEN=…
+fly deploy --ha=false                   # one machine; it sleeps when idle and wakes on the next visit
+```
+
+Put `primary_region` in `fly.toml` next to the Supabase region. With a custom domain, change `SITE_URL`, `PUBLIC_URL` and `ALLOWED_ORIGINS` in `fly.toml` to it. GitHub and WakaTime keys are secrets too (`docs/setup-github.md`).
+
+## Or: the site on Cloudflare, the server elsewhere
 
 The site is static. `node tools/build.mjs` copies only what visitors load into `dist/` and writes `dist/_headers` (security headers, a content policy naming the API, cached fonts that other origins may load) and `dist/_redirects`. `wrangler.jsonc` serves `dist/` as a Worker with static assets.
 

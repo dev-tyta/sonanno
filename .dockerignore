@@ -1,0 +1,19 @@
+# never send keys, local data or history to a builder
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+.git
+.remember
+.mcp.json
+.wrangler
+.superpowers
+dist
+node_modules
+**/__pycache__
+**/.pytest_cache
+**/.venv
+backend/tests
+backend/eval
+docs
+.github

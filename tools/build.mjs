@@ -9,8 +9,8 @@ const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 for (const f of ['review', 'cards/draw', 'cards/record']) require(path.join(root, 'app/js', f + '.js'));
 const S = globalThis.Sonanno;
-const API = (process.env.SONANNO_API || '').replace(/\/+$/, '');
-if (API && !/^https?:\/\/[^\s"<>]+$/.test(API)) throw new Error('SONANNO_API must be a plain http(s) address');
+const API = process.env.SONANNO_API === '/' ? '/' : (process.env.SONANNO_API || '').replace(/\/+$/, '');
+if (API && API !== '/' && !/^https?:\/\/[^\s"<>]+$/.test(API)) throw new Error('SONANNO_API must be a plain http(s) address, or / when the server shares the site\'s address');
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 const head = (m) => `<!doctype html>
@@ -78,15 +78,19 @@ const dist = path.join(root, 'dist');
 fs.rmSync(dist, { recursive: true, force: true });
 const copy = (p) => fs.cpSync(path.join(root, p), path.join(dist, p), { recursive: true });
 fs.readdirSync(root).filter((f) => f.endsWith('.html')).forEach(copy);
-['favicon.svg', 'share.jpg', 'app/css', 'app/js', 'assets/fonts/looks'].forEach(copy);
-const api = API ? ' ' + API : '';
+['favicon.svg', 'share.jpg', 'app/css', 'app/js', 'assets/fonts/looks', 'assets/music'].filter((p) => fs.existsSync(path.join(root, p))).forEach(copy);
+const api = API && API !== '/' ? ' ' + API : '';
 fs.writeFileSync(path.join(dist, '_headers'), `# written by tools/build.mjs
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:${api}; font-src 'self' data:; media-src 'self' blob:; connect-src 'self'${api}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
 /assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+/assets/music/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 /app/*

@@ -69,6 +69,15 @@ ok('a Strava zip finds its activities.csv', async () => {
   const m = await S.moves.read(Object.assign(new Blob([zip('export_123/activities.csv', STRAVA)]), { name: 'export_123.zip' }), 2026);
   assert.equal(m.count, 2);
 });
+const SAMSUNG = 'com.samsung.shealth.exercise,7014003,18\n' +
+  'com.samsung.health.exercise.duration,com.samsung.health.exercise.start_time,com.samsung.health.exercise.exercise_type,com.samsung.health.exercise.incline_distance,com.samsung.health.exercise.distance,\n' +
+  '3600000,2026-03-02 07:00:00.000,1001,90,5000.0,\n' + '3600000,2026-03-09 07:00:00.000,1002,12,10000.0,\n' + '3600000,2026-04-01 07:00:00.000,11007,0,30000.0,\n' + '3600000,2025-12-05 19:09:37.000,1001,0,4000.0,\n';
+ok('a Samsung Health zip: its label line, numbered workouts and metres', async () => {
+  const m = await S.moves.read(Object.assign(new Blob([zip('samsunghealth_x/com.samsung.shealth.exercise.2026.csv', SAMSUNG)]), { name: 'samsunghealth_x.zip' }), 2026);
+  assert.deepEqual([m.km, m.longest, m.best, m.count], [15, 10, 2, 2]); // the bike ride and last year's walk are left out
+  const other = zip('samsunghealth_x/com.samsung.shealth.exercise.extension.2026.csv', 'x');
+  await assert.rejects(S.moves.read(Object.assign(new Blob([other]), { name: 'x.zip' }), 2026), /no workouts/);
+});
 ok('a workout split across two pieces of the file is still read', async () => {
   const parts = [HEALTH.slice(0, 120), HEALTH.slice(120, 125), HEALTH.slice(125)];
   const stream = new ReadableStream({ pull(c) { if (parts.length) c.enqueue(parts.shift()); else c.close(); } });

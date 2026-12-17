@@ -62,6 +62,15 @@ pytest                      # 140 tests; TEST_DATABASE_URL=postgresql+psycopg://
 4. Build the site with `SONANNO_API` set to `PUBLIC_URL` (main README), so it signs in here.
 5. On the first deploy, check that rate limits see visitors' real addresses: Railway's edge sets `X-Real-IP`, which this server reads when `TRUST_PROXY=true`.
 
+## Supabase as the database
+
+Supabase runs the database; it cannot run this Python server, which stays on Railway (or anything that runs the Dockerfile).
+
+1. In Supabase: **Connect**, then copy a connection string. Use the **Session pooler** (port 5432) if the server's host has no IPv6, which is the case on Railway; the **Transaction pooler** (port 6543) also works, and the server then turns off prepared statements itself.
+2. Put it in `DATABASE_URL` on Railway, with your database password in it and `?sslmode=require` at the end. Do not add Railway's own Postgres.
+3. Deploy. Migrations run at start. Migration `0003` switches on row level security for every table, because Supabase publishes the `public` schema through its own web API to anyone with the project's public key. With it on and no policies, that API sees nothing; the server connects as the tables' owner and is not affected. Do not add policies, and do not turn it off in the Supabase dashboard.
+4. Sonanno does not use Supabase's own sign-in, storage or keys: leave the anon and service keys out of the site and the server.
+
 ## The sign-in email
 
 `app/services/email.py` builds it: the code first in the subject, the Record cover as a header picture sent inside the email (`app/email/header-{year}.png`, by content id, so nothing is fetched from elsewhere), and the code as text in the record's groove colours. The design is `docs/superpowers/specs/2026-12-16-mockup/sign-in-email.html`. Make next year's picture before July with `python3 tools/email-header.py 2027`; a year without one gets a plain mustard band instead.

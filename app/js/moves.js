@@ -1,5 +1,5 @@
 /* Sonanno moves.js: running and walking, read on this device from the file an app exports.
-   Strava's export (.zip or activities.csv), Apple Health's export.zip, or any CSV with a date and a distance.
+   Strava's export (.zip or activities.csv), Apple Health's export.zip, Samsung Health's "Download personal data" zip, or any CSV with a date and a distance.
    Nothing here is uploaded. It adds up three numbers the person can still correct. */
 (function (root) {
   'use strict';
@@ -34,9 +34,18 @@
     return out.filter((r) => r.some((c) => c.trim()));
   }
 
+  /* Samsung Health names its workouts by number. shortcut: the common ones on foot; others are left out */
+  const SAMSUNG = { 1001: 'walking', 1002: 'running', 1003: 'trail running', 13001: 'hiking' };
+
   /* activities from a CSV: [{year, month, km}]. The first distance column wins; its unit comes from the header, else from the sizes */
   function fromCSV(text) {
-    const [head, ...body] = rows(text.replace(/^﻿/, '')); if (!head) return [];
+    let [head, ...body] = rows(text.replace(/^\uFEFF/, '')); if (!head) return [];
+    if (head.length <= 3 && body[0] && body[0].length > 3) [head, ...body] = body; // Samsung puts a label line above the header
+    const type = head.indexOf('com.samsung.health.exercise.exercise_type');
+    if (type >= 0) { // Samsung: numbered workouts, distances in metres, long column names
+      body = body.map((r) => { const c = r.slice(); c[type] = SAMSUNG[c[type]] || 'other'; return c; });
+      head = head.map((h) => ({ 'com.samsung.health.exercise.start_time': 'date', 'com.samsung.health.exercise.distance': 'distance (m)', 'com.samsung.health.exercise.exercise_type': 'activity type' }[h] || '-'));
+    }
     const find = (re) => head.findIndex((h) => re.test(h));
     const d = find(/date|start|when/i), k = find(/distance|kilomet|km\b|miles/i), t = find(/activity type|^type$|sport/i);
     if (d < 0 || k < 0) return [];
@@ -104,8 +113,8 @@
   async function read(file, year) {
     let list;
     if (/\.zip$/i.test(file.name)) {
-      const hit = (await unzip(file, /(^|\/)activities\.csv$/i)) || (await unzip(file, /(^|\/)export\.xml$/i));
-      if (!hit) throw new Error('That zip has no activities.csv or export.xml in it.');
+      const hit = (await unzip(file, /(^|\/)activities\.csv$/i)) || (await unzip(file, /(^|\/)export\.xml$/i)) || (await unzip(file, /(^|\/)com\.samsung\.shealth\.exercise\.\d+\.csv$/i));
+      if (!hit) throw new Error('That zip has no workouts in it. Use the file from Strava, Apple Health or Samsung Health.');
       list = /\.xml$/i.test(hit.name) ? await fromXML(hit.text) : fromCSV(await textOf(hit.text));
     } else if (/\.xml$/i.test(file.name)) list = await fromXML(file.stream().pipeThrough(new TextDecoderStream()));
     else list = fromCSV(await file.text());

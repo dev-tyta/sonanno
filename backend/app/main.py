@@ -26,6 +26,11 @@ from .services.email import ConsoleSender, EmailSender, ResendSender
 
 log = logging.getLogger("sonanno")
 
+# for the site's own pages when this server serves them (the same rules dist/_headers gives Cloudflare)
+SITE_CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
+            "media-src 'self' blob: data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
+API = ("/v1/", "/y/", "/healthz", "/docs", "/openapi.json")
+
 
 class _TooLarge(Exception):
     pass
@@ -124,7 +129,16 @@ def create_app(
         response.headers["X-Request-ID"] = rid
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        path = request.url.path
+        if settings.static_dir and not path.startswith(API):  # one of the site's own files
+            response.headers.setdefault("Content-Security-Policy", SITE_CSP)
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
+            response.headers["Cache-Control"] = ("public, max-age=31536000, immutable" if path.startswith("/assets/")
+                                                 else "public, max-age=300" if path.startswith("/app/") else "no-cache")
         response.headers.setdefault("Cache-Control", "no-store")
+        if settings.env == "prod":  # https only, from the first visit on
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if not request.url.path.startswith("/y/"):  # the shared page is the only one others may put in a frame
             response.headers["X-Frame-Options"] = "DENY"
         return response
@@ -160,6 +174,10 @@ def create_app(
     app.include_router(reviews_router.router)
     app.include_router(connect_router.router)
     app.include_router(shared_router.router)
+    if settings.static_dir:  # last, so every API route above wins
+        from fastapi.staticfiles import StaticFiles
+
+        app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="site")
     return app
 
 

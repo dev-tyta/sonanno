@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     session_delivery: Literal["token", "cookie"] = "token"
     cookie_domain: str = ""
 
-    # behind Railway's proxy, which overwrites X-Real-IP on every request, so a visitor cannot forge it
+    # behind a proxy that sets the visitor's address itself: Fly.io (Fly-Client-IP) or Railway (X-Real-IP)
     trust_proxy: bool = False
 
     # AI letter and sorting (Cloudflare Workers AI over its REST API)
@@ -72,6 +72,9 @@ class Settings(BaseSettings):
     wakatime_client_secret: str = ""
 
     max_body_bytes: int = 65_536
+
+    # the built site (dist/): when set, this server also serves it, on the same address as the API (Fly.io)
+    static_dir: str = ""
 
     @property
     def origins(self) -> list[str]:

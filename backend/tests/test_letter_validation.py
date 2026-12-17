@@ -119,6 +119,19 @@ def test_lists_are_refused():
     assert any("list" in p for p in check(swap(2, "- Keep building and stop now and then to notice what you have already built, as you did all this year.")))
 
 
+def test_stock_phrases_are_refused_unless_the_person_used_them():
+    bad = swap(2, "What a journey this was. Keep building, and stop now and then to notice what you have already built, as you did.")
+    assert any("stock phrase 'journey'" in p for p in check(bad))
+    assert check(bad, ahead=["The journey to Kano next year."]) == []
+
+
+def test_two_people_do_not_get_the_same_opening():
+    starts = {L.opening(req(word=w, wins=[f"I finished project {w}."])) for w in ("Brave", "Slow", "Heavy", "Loud", "New", "Lucky")}
+    assert len(starts) > 1
+    assert "Begin with" in L.build_messages(req())[1]["content"]
+    assert "double quotation marks" in L.SYSTEM_PROMPT
+
+
 def test_ai_talk_is_refused():
     bad = swap(2, "As an AI, I can say you did well. Keep building, and stop now and then to notice what you have already built this year.")
     assert any("AI" in p for p in check(bad))
@@ -140,11 +153,15 @@ def test_length_limits():
     assert any("paragraph" in p or "words" in p for p in check(long))
 
 
+def test_plain_paragraphs_are_read_and_a_greeting_or_signoff_is_dropped():
+    assert L.parse_output("Dear Ada,\n\nOne two.\n\nThree\nfour.\n\nWith you,\nYour 2026") == ["One two.", "Three four."]
+
+
 def test_parse_output_accepts_json_fences_and_bare_lists_only():
     assert L.parse_output(json.dumps({"paragraphs": ["a b", "c d"]})) == ["a b", "c d"]
     assert L.parse_output("```json\n" + json.dumps({"paragraphs": ["a b"]}) + "\n```") == ["a b"]
     assert L.parse_output(json.dumps(["x y"])) == ["x y"]
-    for bad in ("Dear Ada, here is a letter", json.dumps({"paragraphs": "text"}), json.dumps({"paragraphs": [1, 2]}), json.dumps({"letter": []})):
+    for bad in ("", json.dumps({"paragraphs": "text"}), json.dumps({"paragraphs": [1, 2]}), json.dumps({"letter": []})):
         with pytest.raises(ValueError):
             L.parse_output(bad)
 
@@ -201,7 +218,7 @@ class Seq:
     def __init__(self, *outs):
         self.outs, self.n = list(outs), 0
 
-    def generate(self, messages, schema, max_tokens=900, temperature=0.6):
+    def generate(self, messages, schema=None, max_tokens=900, temperature=0.6):
         self.n += 1
         return self.outs.pop(0)
 
@@ -212,9 +229,18 @@ def test_compose_retries_once_then_succeeds():
     assert done.attempts == 2 and ai.n == 2 and done.paragraphs == GOOD_PARAGRAPHS
 
 
-def test_compose_gives_up_after_two_bad_drafts():
+def test_compose_gives_up_after_three_bad_drafts():
     bad = json.dumps({"paragraphs": swap(2, "You also finished 17 projects. Keep building, and stop now and then to notice what you have already built.")})
-    ai = Seq(bad, bad)
+    ai = Seq(bad, bad, bad)
     with pytest.raises(L.LetterRejected) as e:
         L.compose(req(), ai)
-    assert ai.n == 2 and e.value.problems
+    assert ai.n == 3 and e.value.problems
+
+
+def test_a_stock_phrase_alone_does_not_cost_the_letter_on_the_last_try():
+    tired = json.dumps({"paragraphs": swap(2, "That was a significant year. Keep building, and stop now and then to notice what you have already built.")})
+    done = L.compose(req(), Seq(tired, tired, tired))
+    assert done.attempts == 3
+    wrong = json.dumps({"paragraphs": swap(2, "That was a significant year with 17 projects. Keep building, and stop now and then to notice what you built.")})
+    with pytest.raises(L.LetterRejected):
+        L.compose(req(), Seq(wrong, wrong, wrong))

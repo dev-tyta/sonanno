@@ -13,7 +13,7 @@
 
   function yearFor(d) { return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; }
   /* rev: the server's copy this one started from. letter: the server's letter, kept to show it. sound: { own, at } for a song on this device */
-  function blank(d) { return { year: yearFor(d || new Date()), name: '', word: '', months: null, best: null, low: null, lines: [], addons: [], look: 'record', full_url: '', rev: 0, letter: null, sound: { own: false, at: 0 } }; }
+  function blank(d) { return { year: yearFor(d || new Date()), name: '', word: '', months: null, best: null, low: null, lines: [], addons: [], look: 'record', full_url: '', track: '', rev: 0, letter: null, sound: { own: false, at: 0 } }; }
 
   /* the best and lowest month: the one the person picked, else the earliest. null when the months say nothing */
   function peaks(r) {
@@ -65,7 +65,8 @@
     each('next', function (l) { return { type: 'next', title: 'More, next year', items: l.title ? l.title.split(', ') : [], text: l.text }; });
     var q = quote(r);
     if (q) out.push({ type: 'quote', title: q.letter ? 'From your letter' : 'In your words', items: [], text: '“' + q.text + '”\nWith you, your ' + r.year + '.' });
-    out.push({ type: 'end', title: 'That was ' + r.year + '.' });
+    var song = r.track && S.tracks && S.tracks.find(r.track) && !(r.sound && r.sound.own);
+    out.push({ type: 'end', title: 'That was ' + r.year + '.', credit: song ? S.tracks.short(S.tracks.find(r.track)) : '' });
     var link = r.full_url && normalizeLink(r.full_url);
     if (link && !link.error) out.push({ type: 'qr', title: 'Read the whole year', url: link.url, host: link.host });
     return out;
@@ -138,6 +139,7 @@
       return x;
     });
     var link = normalizeLink(o.full_url); if (link && !link.error) b.full_url = link.url;
+    if (/^[a-z0-9-]{1,40}$/.test(o.track)) b.track = o.track;
     if (Number.isInteger(o.rev) && o.rev > 0) b.rev = o.rev;
     if (o.letter && Array.isArray(o.letter.paragraphs)) b.letter = { paragraphs: o.letter.paragraphs.map(function (p) { return str(p, 2000); }), keep: Array.isArray(o.letter.keep) ? o.letter.keep.filter(Number.isInteger) : [], old: !!o.letter.old };
     if (o.sound && typeof o.sound === 'object') b.sound = { own: !!o.sound.own, at: Math.max(0, Math.min(3600, +o.sound.at || 0)) };
@@ -153,7 +155,7 @@
   }
   /* what the server keeps: the answers, not this device's song, letter copy or revision */
   function forServer(r) {
-    return { word: r.word, months: r.months, best: r.best, low: r.low, lines: r.lines, addons: r.addons, look: r.look, full_url: r.full_url };
+    return { word: r.word, months: r.months, best: r.best, low: r.low, lines: r.lines, addons: r.addons, look: r.look, full_url: r.full_url, track: r.track };
   }
   function clear() { mem = null; try { root.localStorage.removeItem(KEY); } catch (e) { /* nothing to remove */ } }
 

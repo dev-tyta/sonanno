@@ -38,7 +38,7 @@ class FakeAI:
         self.outputs = list(outputs)
         self.calls: list[tuple[list[dict], dict]] = []
 
-    def generate(self, messages, schema, max_tokens=900, temperature=0.6):
+    def generate(self, messages, schema=None, max_tokens=900, temperature=0.6):
         self.calls.append((messages, schema))
         out = self.outputs.pop(0) if len(self.outputs) > 1 else self.outputs[0]
         if isinstance(out, Exception):

@@ -67,6 +67,7 @@ class Content(Strict):
     addons: list[Addon] = Field([], max_length=50)
     look: LOOKS = "record"
     full_url: str = Field("", max_length=220)  # what still fits in the QR code
+    track: str = Field("", pattern=r"^[a-z0-9-]{0,40}$")  # a song from the site's free library, or none
 
     @field_validator("full_url")
     @classmethod

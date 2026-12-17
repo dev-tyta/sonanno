@@ -59,7 +59,7 @@ def _ask(request: Request, db: Session, settings: Settings, user_id: int, now: d
         status = "ok"  # nothing in the records says why
         raise
     except letter_service.LetterRejected as e:
-        status, attempts = "rejected", 2
+        status, attempts = "rejected", 3
         log.info("letter refused: %s", "; ".join(e.problems)[:200])  # reasons only, never the text
         raise ApiError(502, "ai_rejected", "The letter did not come out right, so we left it out. You can try once more.")
     except ValueError:

@@ -126,7 +126,8 @@
 
   function render(id, r, card, height) {
     const L = find(id), H = Math.max(640, Math.min(844, Math.round(height || 844))), [bg, fg] = tone(id, card);
-    const inner = card.type === 'photo' ? photo(L, card, H, fg) : card.type === 'qr' ? qr(L, card, H, bg, fg) : (L.draw[card.type] || L.draw.next)(card, facts(r), H, H - 844);
+    let inner = card.type === 'photo' ? photo(L, card, H, fg) : card.type === 'qr' ? qr(L, card, H, bg, fg) : (L.draw[card.type] || L.draw.next)(card, facts(r), H, H - 844);
+    if (card.credit) inner += `<rect y="${H - 34}" width="390" height="34" fill="${bg}" opacity=".82"></rect>` + label(195, H - 13, card.credit, { font: L.photo.font === 'Anton' ? 'Barlow Condensed' : L.photo.font, size: 11, w: 360, weight: 500, fill: fg, anchor: 'middle' });
     return `<svg class="card" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 ${H}" role="img" aria-label="${esc(words(r, card))}" style="background: ${bg}; color: ${fg}"><rect width="390" height="${H}" fill="${bg}"></rect>${inner}</svg>`;
   }
   /* sizes depend on the real letters, so a look is drawn only once its faces are here */

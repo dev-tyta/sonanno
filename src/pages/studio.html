@@ -1,18 +1,20 @@
-<!--{"title": "Studio | Sonanno", "desc": "Check your lines, add what else made the year, pick the music, read your letter and share it.", "plain": true, "noindex": true, "bodyClass": "shell studio-page", "scripts": ["app/js/review.js", "app/js/api.js", "app/js/keep.js", "app/js/sound.js", "app/js/vendor/qrcode.js", "app/js/qr.js", "app/js/cards/draw.js", "app/js/cards/record.js", "app/js/cards/receipt.js", "app/js/cards/postcards.js", "app/js/cards/merge.js", "app/js/cards/poster.js", "app/js/cards/garden.js", "app/js/site.js", "app/js/moves.js", "app/js/paint.js", "app/js/page.js", "app/js/pages/studio.js"]}-->
+<!--{"title": "Studio | Sonanno", "desc": "Check your lines, add what else made the year, pick the music, read your letter and share it.", "plain": true, "noindex": true, "bodyClass": "shell studio-page", "scripts": ["app/js/review.js", "app/js/api.js", "app/js/keep.js", "app/js/tracks.js", "app/js/sound.js", "app/js/vendor/qrcode.js", "app/js/qr.js", "app/js/cards/draw.js", "app/js/cards/record.js", "app/js/cards/receipt.js", "app/js/cards/postcards.js", "app/js/cards/merge.js", "app/js/cards/poster.js", "app/js/cards/garden.js", "app/js/site.js", "app/js/moves.js", "app/js/paint.js", "app/js/page.js", "app/js/pages/studio.js"]}-->
 <!--@top-->
 <main class="page" id="top">
-  <div class="row"><h1>Studio</h1><p class="saved" id="saved" aria-live="polite"></p></div>
+  <div class="studio-head"><h1>Is this your year?</h1><p class="saved" id="saved" aria-live="polite"></p></div>
   <p class="note" id="off" hidden>Studio needs sign-in, which is not switched on here yet. <a href="review.html">Play your year</a>.</p>
   <div class="studio" id="work" hidden>
     <aside class="preview" aria-label="How it looks">
       <div class="chips" id="looks" role="group" aria-label="Look"></div>
       <div class="frame" id="frame"></div>
-      <div class="row"><button class="tool" type="button" id="back" aria-label="Previous card">←</button><span id="at" class="note"></span><button class="tool" type="button" id="fwd" aria-label="Next card">→</button><a class="btn" href="review.html">Play</a></div>
+      <div class="row"><button class="tool" type="button" id="back" aria-label="Previous card"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M12 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="at" class="note"></span><button class="tool" type="button" id="fwd" aria-label="Next card"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="btn" href="review.html">Play</a></div>
+      <a class="btn write" href="#letter">Write my letter</a>
+      <p class="note">From the lines you keep here. Ask for another, or leave parts out.</p>
     </aside>
     <div>
       <section id="lines" aria-labelledby="h-lines">
         <h2 id="h-lines">Your lines</h2>
-        <p>Every line is a card. Change the words, move them, take them out, or add a picture.</p>
+        <p>Every line is a card. Change the words, change where it goes, take it out, or add a picture. The letter is written from what you leave here.</p>
         <div class="row"><label class="field" style="flex-direction:row;align-items:center;gap:10px">The year<select id="year" class="tool"></select></label><a class="plain" href="questions.html#1">Change your word or months</a></div>
         <div id="list" class="form" style="max-width:none"></div>
         <div class="row"><button class="btn soft" type="button" id="add">Add a line</button></div>
@@ -30,6 +32,11 @@
       <section id="sound" aria-labelledby="h-sound">
         <h2 id="h-sound">Sound</h2>
         <label class="toggle"><input type="radio" name="snd" value="made"> Music made from your months. Free to post anywhere.</label>
+        <label class="toggle"><input type="radio" name="snd" value="track"> A song from the free library, rising and falling with your months</label>
+        <div id="library" hidden>
+          <div id="tracks" class="tracks"></div>
+          <p class="note">All by Kevin MacLeod (incompetech.com), free under Creative Commons BY 4.0 as long as he is credited. The credit goes on your last card, your link and your page.</p>
+        </div>
         <label class="toggle"><input type="radio" name="snd" value="own"> Your own song</label>
         <div id="own-song" class="form" hidden>
           <label class="tool">Choose a song<input type="file" accept="audio/*" id="song" hidden></label>

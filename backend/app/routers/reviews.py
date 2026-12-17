@@ -16,6 +16,14 @@ from ..services import reviews
 from ..services.content import Content, Name, Strict
 
 router = APIRouter(prefix="/v1/reviews", tags=["reviews"])
+
+
+def _open(year: int, now: datetime) -> None:
+    """Only this year and last year can be written or shared, so nobody can fill a hundred years with pictures.
+    Older years can still be read and deleted."""
+    current = now.year if now.month >= 7 else now.year - 1
+    if year not in (current, current - 1):
+        raise ApiError(422, "year_closed", f"Only {current - 1} and {current} can be changed.")
 Year = Annotated[int, Path(ge=2000, le=2100)]
 PICTURE_BYTES = 300_000  # seven of these still fit under the 3 MB limit for this route
 
@@ -63,6 +71,7 @@ def save(
     settings: Settings = Depends(get_settings_dep),
     now: datetime = Depends(get_now),
 ):
+    _open(year, now)
     row = reviews.save(db, p.user, year, body.content, body.name, body.revision, now)
     if row is None:
         db.refresh(p.user)
@@ -87,7 +96,11 @@ def keep_paragraphs(year: Year, body: Keep, p: Principal = Depends(current_princ
 
 
 @router.put("/{year}/share")
-def share(year: Year, body: Share, p: Principal = Depends(current_principal), db: Session = Depends(get_db), settings: Settings = Depends(get_settings_dep)):
+def share(
+    year: Year, body: Share, p: Principal = Depends(current_principal), db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings_dep), now: datetime = Depends(get_now),
+):
+    _open(year, now)
     row = reviews.find(db, p.user.id, year)
     if row.revision != body.revision:
         saved = reviews.view(row, p.user.name, settings.public_url)

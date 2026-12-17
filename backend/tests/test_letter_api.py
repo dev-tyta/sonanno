@@ -35,7 +35,7 @@ def test_the_model_gets_the_rules_and_only_the_kept_lines(env):
     token = ready(env, c)
     post_letter(env, token)
     messages, schema = env.ai.calls[0]
-    assert "paragraphs" in schema["required"]
+    assert schema is None and "one blank line between them" in messages[0]["content"]
     assert messages[0]["role"] == "system" and "only what they wrote" in messages[0]["content"]
     facts = json.loads(messages[1]["content"].split("<facts>")[1].split("</facts>")[0])
     assert facts["people_who_were_there"] == ["My brother. Called me every Sunday."]
@@ -98,7 +98,7 @@ def test_writing_about_wanting_to_die_gets_a_kind_message_and_no_letter(make_env
 
 
 def test_the_model_can_ask_to_hold_too(make_env):
-    env = make_env([{"hold": True, "paragraphs": []}])
+    env = make_env(["HOLD"])
     assert post_letter(env, ready(env)).json()["hold"] is True
 
 

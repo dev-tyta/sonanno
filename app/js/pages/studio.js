@@ -7,6 +7,13 @@
   if (!A.signedIn()) return location.replace('signin.html?next=studio.html' + location.hash);
 
   const KINDS = { done: 'Something finished', best: 'The best part', hard: 'A hard part', who: 'Someone who was there', learned: 'Something learned', next: 'More of, next year' };
+  const DOT = { done: '#FF6F42', best: '#CDBDF7', hard: '#A85C7E', who: '#FFB9CC', learned: '#9CD0F5', next: '#FFB51F' }; // the colours each card has on the questions
+  const ICON = {
+    up: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    down: '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    del: '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+  };
+  const CHIP = { Books: '#FFB51F', Places: '#9CD0F5', Films: '#CDBDF7', 'Songs of the year': '#FFB9CC', 'What I learned': '#FF6F42', 'Something else': '#FFFFFF' };
   const LISTS = ['Books', 'Places', 'Films', 'Songs of the year', 'What I learned', 'Something else'];
   const PICTURED = ['done', 'best', 'who'], MAX_PHOTOS = 6;
   const left = (() => { try { return JSON.parse(localStorage.getItem('sonanno:left')) || []; } catch (e) { return []; } })();
@@ -65,14 +72,14 @@
   /* ---------------------------------------------------------------- lines */
   const photoCount = () => new Set(r.lines.map((l) => l.photo).filter(Boolean)).size;
   function lines() {
-    $('#list').innerHTML = r.lines.map((l, i) => `<div class="line" data-i="${i}">
-      <div class="row"><select data-k="kind" aria-label="Which card">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${k === l.kind ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    $('#list').innerHTML = r.lines.map((l, i) => `<div class="line" data-i="${i}" style="--dot:${DOT[l.kind]}">
+      <div class="line-top"><label class="kind"><span class="dot" aria-hidden="true"></span><select data-k="kind" aria-label="Which card">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${k === l.kind ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
         ${l.kind === 'hard' ? `<label class="toggle"><input type="checkbox" data-k="loss"${l.loss ? ' checked' : ''}> About a loss</label>` : ''}
-        <span class="row" style="margin-left:auto"><button class="tool" type="button" data-act="up" aria-label="Move up">↑</button><button class="tool" type="button" data-act="down" aria-label="Move down">↓</button><button class="tool" type="button" data-act="del">Take out</button></span></div>
-      <input data-k="title" maxlength="${R.LIMITS.title}" value="${esc(l.title)}" placeholder="In a few words" aria-label="Title">
-      <textarea data-k="text" maxlength="${R.LIMITS.text}" placeholder="One line" aria-label="Line">${esc(l.text)}</textarea>
+        <span class="tools"><button class="icon" type="button" data-act="up" aria-label="Move up">${ICON.up}</button><button class="icon" type="button" data-act="down" aria-label="Move down">${ICON.down}</button><button class="icon" type="button" data-act="del" aria-label="Take this line out">${ICON.del}</button></span></div>
+      <input class="say-title" data-k="title" maxlength="${R.LIMITS.title}" value="${esc(l.title)}" placeholder="In a few words" aria-label="Title">
+      <textarea class="say-text" data-k="text" maxlength="${R.LIMITS.text}" placeholder="One line, if you want" aria-label="Line" rows="2">${esc(l.text)}</textarea>
       ${!PICTURED.includes(l.kind) ? '' : l.photo ? (photos[l.photo] ? `<div class="row"><img class="thumb" alt="" src="${photos[l.photo]}"><button class="tool" type="button" data-act="unphoto">Remove the picture</button></div>` : `<div class="row"><span class="note">Its picture is on the device it was added on.</span><button class="tool" type="button" data-act="unphoto">Remove it</button></div>`)
-        : photoCount() < MAX_PHOTOS ? `<label class="tool" style="width:max-content">Add a picture<input type="file" accept="image/*" data-act="photo" hidden></label>` : ''}
+        : photoCount() < MAX_PHOTOS ? `<label class="add-pic"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Add a picture<input type="file" accept="image/*" data-act="photo" hidden></label>` : ''}
     </div>`).join('') || '<p class="note">No lines yet. Add one, or answer the questions.</p>';
     $('#left-box').hidden = !left.length;
     $('#left').innerHTML = left.map((t, i) => `<div class="row"><span style="flex:1">${esc(t)}</span><button class="tool" type="button" data-left="${i}">Add</button></div>`).join('');
@@ -117,9 +124,9 @@
       <div class="row"><input data-k="title" maxlength="60" value="${esc(a.title)}" aria-label="Name of the list" style="flex:1"><button class="tool" type="button" data-act="adel">Take out</button></div>
       ${a.items.map((it, n) => `<div class="pair"><input data-k="t" data-n="${n}" maxlength="80" value="${esc(it.t)}" placeholder="${a.type === 'list' ? 'A title' : ''}" aria-label="Entry"><input data-k="v" data-n="${n}" maxlength="20" value="${esc(it.v)}" placeholder="Note" aria-label="Note"><button class="tool" type="button" data-act="idel" data-n="${n}" aria-label="Remove">✕</button></div>`).join('')}
       ${a.items.length < 12 ? '<button class="plain" type="button" data-act="iadd">Add an entry</button>' : ''}
-      ${a.type === 'moves' ? `<label class="tool" style="width:max-content">Read it from my app's file<input type="file" accept=".zip,.csv,.xml" data-act="file" hidden></label><p class="note">Strava: Settings, My Account, Download your data, then pick the zip here. iPhone: Health app, your picture, Export All Health Data. The file is read on this device and never sent.${a.from_file ? ' Read from your file: change anything that looks wrong.' : ''}</p>` : ''}
+      ${a.type === 'moves' ? `<label class="tool" style="width:max-content">Read it from my app's file<input type="file" accept=".zip,.csv,.xml" data-act="file" hidden></label><p class="note">Strava: Settings, My Account, Download your data. Samsung Health: Settings, Download personal data. iPhone: Health app, your picture, Export All Health Data. Pick the zip here: it is read on this device, only the three numbers are kept, and the file is never sent.${a.from_file ? ' Read from your file: change anything that looks wrong.' : ''}</p>` : ''}
     </div>`).join('');
-    $('#kinds').innerHTML = LISTS.map((t) => `<button class="chip" type="button" data-list="${t}">+ ${t}</button>`).join('') + '<button class="chip" type="button" data-type="hours">+ Coding hours</button><button class="chip" type="button" data-type="moves">+ Running and walking</button>';
+    $('#kinds').innerHTML = LISTS.map((t) => `<button class="chip" type="button" data-list="${t}" style="--c:${CHIP[t]}">+ ${t}</button>`).join('') + '<button class="chip" type="button" data-type="hours" style="--c:#1B0F14;--cf:#FFB51F">+ Coding hours</button><button class="chip" type="button" data-type="moves" style="--c:#4A1030;--cf:#FFB9CC">+ Running and walking</button>';
     $('#connect').innerHTML = ((me && me.connect) || []).map((s) => `<button class="btn soft" type="button" data-connect="${s}">Connect ${s === 'github' ? 'GitHub' : 'WakaTime'}</button>`).join('') +
       ((me && me.connect.length) ? '<p class="note">We read your year once, keep the names and numbers shown here, and give the access back. GitHub: public projects only.</p>' : '');
     $('#full').value = r.full_url;
@@ -177,14 +184,35 @@
   const songName = () => { try { return localStorage.getItem('sonanno:song') || ''; } catch (e) { return ''; } };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   let listen = null;
+  const FEEL = { hopeful: 'Warm', driven: 'Driven', tender: 'Tender', restless: 'Restless', celebrate: 'Celebrate', calm: 'Calm' };
+  let trial = null;
   function sound() {
-    document.querySelectorAll('[name=snd]').forEach((b) => (b.checked = b.value === (r.sound.own ? 'own' : 'made')));
+    const use = r.sound.own ? 'own' : r.track ? 'track' : 'made', fits = R.mood(r.months);
+    document.querySelectorAll('[name=snd]').forEach((b) => (b.checked = b.value === use));
+    $('#library').hidden = use !== 'track';
+    $('#tracks').innerHTML = S.tracks.TRACKS.slice().sort((a, b) => (b.mood === fits) - (a.mood === fits)).map((t) => `<div class="track${t.id === r.track ? ' on' : ''}">
+      <button class="icon" type="button" data-try="${t.id}" aria-label="Listen to ${esc(t.title)}"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" fill="currentColor"/></svg></button>
+      <label><input type="radio" name="track" value="${t.id}"${t.id === r.track ? ' checked' : ''}><b>${esc(t.title)}</b><span>${FEEL[t.mood]}${t.mood === fits ? ', fits your months' : ''}. ${esc(t.feel)}</span></label></div>`).join('');
     $('#own-song').hidden = !r.sound.own;
     $('#song-name').textContent = songName() ? 'Song: ' + songName() : 'No song chosen yet.';
     $('#from').textContent = mmss(r.sound.at);
     S.keep.get('song').then((b) => { if (!b) return; const a = new Audio(URL.createObjectURL(b)); a.onloadedmetadata = () => { $('#at-s').max = Math.max(0, Math.floor(a.duration - 10)); $('#at-s').value = r.sound.at; }; }).catch(() => {});
   }
-  document.querySelectorAll('[name=snd]').forEach((b) => b.addEventListener('change', () => { r.sound = { ...r.sound, own: b.value === 'own' }; R.save(r); sound(); }));
+  document.querySelectorAll('[name=snd]').forEach((b) => b.addEventListener('change', () => {
+    r.sound = { ...r.sound, own: b.value === 'own' };
+    if (b.value === 'track' && !r.track) r.track = (S.tracks.TRACKS.find((t) => t.mood === R.mood(r.months)) || S.tracks.TRACKS[0]).id;
+    if (b.value === 'made') r.track = '';
+    changed(); sound();
+  }));
+  $('#tracks').addEventListener('change', (e) => { if (e.target.name === 'track') { r.track = e.target.value; changed(); sound(); } });
+  $('#tracks').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-try]'); if (!b) return;
+    const t = S.tracks.find(b.dataset.try), again = trial && trial.dataset === t.id;
+    if (trial) { trial.pause(); trial = null; }
+    if (again) return;
+    trial = new Audio(t.file); trial.dataset = t.id; trial.currentTime = 0; trial.play().catch(() => {});
+    setTimeout(() => { if (trial && trial.dataset === t.id) { trial.pause(); trial = null; } }, 15000);
+  });
   $('#song').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     await S.keep.put('song', f); try { localStorage.setItem('sonanno:song', f.name); } catch (x) { /* fine */ }

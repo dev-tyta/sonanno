@@ -49,7 +49,7 @@
   const loud = () => R.loud(r, cards[i], at / each);
   function sound(on) {
     try {
-      if (on && !music) music = own ? S.music(r, each * cards.length) : S.createSoundtrack({ mood: R.mood(r.months), seed: R.seed(r) });
+      if (on && !music) music = S.music(own ? r : { ...r, sound: null }, each * cards.length, data && data.trackSrc);
       if (!music) return;
       if (on) { music.setIntensity(loud()); Promise.resolve(music.start()).then(() => { if (!playing) music.stop(); }).catch(() => {}); } else music.stop();
     } catch (e) { /* no sound on this device: the cards still play */ }

@@ -75,6 +75,7 @@ ok('saving survives blocked and damaged storage', () => {
 
 // ---- the looks
 require('../app/js/qr.js');
+require('../app/js/tracks.js');
 require('../app/js/cards/draw.js');
 for (const f of ['record', 'receipt', 'postcards', 'merge', 'poster', 'garden']) require('../app/js/cards/' + f + '.js');
 const C = S.cards, long = 'I kept going even when every single thing in me wanted to stop, rest, hide, give it all away and start again somewhere quiet and warm, near the sea, with you.'.padEnd(160, '!');
@@ -147,7 +148,15 @@ ok('storage keeps only known fields; the server gets only the answers', () => {
   assert.deepEqual(back.lines, [{ kind: 'hard', title: 'x', text: '', pasted: true, loss: true }, { kind: 'done', title: 'y', text: '' }]);
   assert.deepEqual(back.addons, [{ type: 'list', title: 't', items: [], from_file: true }]);
   assert.equal(back.rev, 3); assert.equal(back.secret, undefined); assert.equal(back.photos, undefined);
-  assert.deepEqual(Object.keys(R.forServer(back)).sort(), ['addons', 'best', 'full_url', 'lines', 'look', 'low', 'months', 'word']);
+  assert.deepEqual(Object.keys(R.forServer(back)).sort(), ['addons', 'best', 'full_url', 'lines', 'look', 'low', 'months', 'track', 'word']);
   delete globalThis.localStorage; R.clear();
+});
+ok('a library song is credited on the last card in every look; their own song is not named', () => {
+  const r = { ...R.SAMPLE, track: 'carefree' }, end = R.toCards(r).find((c) => c.type === 'end');
+  assert.match(end.credit, /Carefree.*Kevin MacLeod.*CC BY 4\.0/);
+  for (const { id } of C.LOOKS) assert.ok(C.render(id, r, end, 700).includes('Kevin MacLeod'), id);
+  assert.equal(R.toCards({ ...r, sound: { own: true, at: 0 } }).find((c) => c.type === 'end').credit, '');
+  assert.equal(R.toCards({ ...r, track: 'nope' }).find((c) => c.type === 'end').credit, '');
+  for (const t of S.tracks.TRACKS) assert.match(S.tracks.credit(t), /^“.+” Kevin MacLeod \(incompetech\.com\)\. Licensed under Creative Commons: By Attribution 4\.0/);
 });
 console.log('\n' + n + ' checks passed');

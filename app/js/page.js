@@ -9,12 +9,14 @@
 
   /* r with its photos (data addresses); letter: the lines a friend may read, or null */
   async function build(r, letter) {
-    const files = ['app/js/review.js', 'app/js/sound.js', 'app/js/vendor/qrcode.js', 'app/js/qr.js', 'app/js/cards/draw.js', `app/js/cards/${r.look}.js`, 'app/js/site.js', 'app/js/pages/review.js'];
+    const files = ['app/js/review.js', 'app/js/tracks.js', 'app/js/sound.js', 'app/js/vendor/qrcode.js', 'app/js/qr.js', 'app/js/cards/draw.js', `app/js/cards/${r.look}.js`, 'app/js/site.js', 'app/js/pages/review.js'];
     const [css, player, ...code] = await Promise.all([text('app/css/site.css'), text('review.html'), ...files.map(text)]);
     const main = new DOMParser().parseFromString(player, 'text/html').querySelector('main').outerHTML;
     const svgs = R.toCards(r).map((c) => S.cards.render(r.look, r, c, 844));
     const fonts = await S.paint.fontCSS(new Set([...S.paint.used(svgs), 'Familjen Grotesk', 'Literata']));
-    const data = { review: { ...R.forServer(r), year: r.year, name: r.name }, letter, pictures: r.photos || {}, mine: new URL('index.html', document.baseURI).href };
+    const track = !(r.sound && r.sound.own) && S.tracks && S.tracks.find(r.track);
+    const trackSrc = track ? await fetch(track.file).then((x) => x.blob()).then(S.paint.dataURL) : undefined; // the song goes inside, so the page plays without us
+    const data = { review: { ...R.forServer(r), year: r.year, name: r.name }, letter, pictures: r.photos || {}, mine: new URL('index.html', document.baseURI).href, trackSrc };
     const title = (r.name ? r.name + '’s ' : 'My ') + r.year;
     return `<!doctype html>
 <html lang="en">
