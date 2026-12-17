@@ -36,9 +36,9 @@ def get_now(request: Request) -> datetime:
 
 def client_ip(request: Request, settings: Settings) -> str:
     if settings.trust_proxy:
-        xff = request.headers.get("x-forwarded-for")
-        if xff:
-            return xff.split(",")[-1].strip() or "unknown"
+        real = (request.headers.get("fly-client-ip") or request.headers.get("x-real-ip") or "").strip()
+        if real:
+            return real
     return request.client.host if request.client else "unknown"
 
 

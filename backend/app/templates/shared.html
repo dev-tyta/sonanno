@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__ | Sonanno</title>
+<meta name="description" content="A year as cards, with music made from its months.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="__TITLE__ | Sonanno">
+<meta property="og:description" content="A year as cards, with music made from its months.">
+<meta property="og:image" content="__URL__/0.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="__URL__">
+<link rel="icon" href="__SITE__/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FFB51F">
+<link rel="preload" href="__SITE__/assets/fonts/looks/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="__SITE__/app/css/look-fonts.css">
+<link rel="stylesheet" href="__SITE__/app/css/site.css">
+<script defer src="__SITE__/app/js/review.js"></script>
+<script defer src="__SITE__/app/js/api.js"></script>
+<script defer src="__SITE__/app/js/keep.js"></script>
+<script defer src="__SITE__/app/js/tracks.js"></script>
+<script defer src="__SITE__/app/js/sound.js"></script>
+<script defer src="__SITE__/app/js/vendor/qrcode.js"></script>
+<script defer src="__SITE__/app/js/qr.js"></script>
+<script defer src="__SITE__/app/js/cards/draw.js"></script>
+<script defer src="__SITE__/app/js/cards/record.js"></script>
+<script defer src="__SITE__/app/js/cards/receipt.js"></script>
+<script defer src="__SITE__/app/js/cards/postcards.js"></script>
+<script defer src="__SITE__/app/js/cards/merge.js"></script>
+<script defer src="__SITE__/app/js/cards/poster.js"></script>
+<script defer src="__SITE__/app/js/cards/garden.js"></script>
+<script defer src="__SITE__/app/js/site.js"></script>
+<script defer src="__SITE__/app/js/pages/review.js"></script>
+</head>
+<body>
+<main class="play" id="play">
+  <h1 class="sr" id="name">Your year</h1>
+  <div id="stage">
+    <div id="card"></div>
+    <div class="steps" id="steps" aria-hidden="true"></div>
+    <a class="btn" id="mine" href="__SITE__/index.html" hidden>Make mine</a>
+    <button class="btn" type="button" id="read" hidden>Read the letter</button>
+    <div class="keys">
+      <button class="btn round" type="button" id="prev" aria-label="Previous card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <button class="btn" type="button" id="go"></button>
+      <button class="btn round" type="button" id="next" aria-label="Next card"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+      <button class="btn" type="button" id="more" aria-expanded="false" aria-controls="change">Change</button>
+    </div>
+  </div>
+  <div id="change">
+    <h2>Pick a look</h2>
+    <div class="chips" id="looks" role="group" aria-label="Look"></div>
+    <p id="note"></p>
+    <a class="plain" id="edit" href="__SITE__/questions.html#1">Change an answer</a>
+  </div>
+  <section id="reading" hidden aria-label="The letter"><div class="letter-text"></div><div class="row"><button class="btn btn--dark" type="button">Back to the cards</button></div></section>
+  <p class="sr" id="said" aria-live="polite"></p>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+</body>
+</html>

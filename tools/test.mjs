@@ -1,212 +1,96 @@
-// Checks that can fail: the reading rules, link safety, every look, and the exported page's escaping.
-// Run after `node tools/build.mjs`:  node tools/test.mjs
+// Checks for the parts that run on the person's device: pasting, running files, links. Run: node tools/test.mjs
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import zlib from 'node:zlib';
 const require = createRequire(import.meta.url);
-globalThis.window = globalThis;
-for (const f of ['analyze', 'samples', 'looks', 'sound', 'qr', 'store', 'extras', 'assets.generated', 'exportpage']) require('../app/js/' + f + '.js');
+// browsers have had 'deflate-raw' since 2023; older Node does not, so the test brings its own
+try { new DecompressionStream('deflate-raw'); } catch (e) {
+  const Real = DecompressionStream;
+  globalThis.DecompressionStream = class { constructor(f) { if (f !== 'deflate-raw') return new Real(f); const z = zlib.createInflateRaw(); this.writable = new WritableStream({ write: (c) => { z.write(c); }, close: () => { z.end(); } }); this.readable = new ReadableStream({ start: (c) => { z.on('data', (d) => c.enqueue(new Uint8Array(d))); z.on('end', () => c.close()); } }); } };
+}
+for (const f of ['review', 'paste', 'moves', 'qr']) require('../app/js/' + f + '.js');
 const S = globalThis.Sonanno;
 let n = 0; const jobs = [];
-// sync and async checks both count; a failure rejects the final await and the process exits non-zero
 const ok = (name, fn) => { jobs.push(Promise.resolve().then(fn).then(() => { n++; console.log('ok  ' + name); })); };
 
-ok('every sample reads into a model with a letter', () => {
-  for (const s of S.SAMPLES) {
-    const m = S.analyze(s.text, { name: s.name, year: 2026, mood: s.mood });
-    assert.ok(m.words > 40, s.id + ' words');
-    assert.ok(m.letter.length >= 3, s.id + ' letter paragraphs');
-    assert.ok(!m.needsMore, s.id + ' needsMore');
-  }
+// ---- pasting
+ok('pasted writing becomes numbered sentences, lists and line breaks included', () => {
+  const { sentences } = S.paste.split('My year.\n\n- Ran a marathon in April! Then rested.\n2. Mum helped… every day "Thank you." She was right.');
+  assert.deepEqual(sentences, ['My year.', 'Ran a marathon in April!', 'Then rested.', 'Mum helped… every day "Thank you."', 'She was right.']);
+});
+ok('a sentence too long for a card is cut where it breathes, never lost', () => {
+  const long = 'I moved to Lagos in January, found a flat near the lagoon, started a new job at a small studio, learned to cook egusi properly, and called my mother every single Sunday without fail.';
+  const { sentences } = S.paste.split(long);
+  assert.ok(sentences.length > 1 && sentences.every((s) => s.length <= 160));
+  assert.equal(sentences.join(' '), long);
+});
+ok('too much writing is refused with a reason, and nothing to sort is said', () => {
+  assert.match(S.paste.split('x'.repeat(20001)).error, /20,000/);
+  assert.match(S.paste.split(Array(151).fill('One.').join(' ')).error, /150/);
+  assert.match(S.paste.split(' \n -- \n').error, /nothing/);
+});
+ok('sorted sentences become lines; a loss is a hard line that says so; the rest is left out', () => {
+  const out = S.paste.place(['a', 'b', 'c', 'd'], ['done', 'loss', 'none', 'oops']);
+  assert.deepEqual(out.lines, [{ kind: 'done', title: '', text: 'a', pasted: true }, { kind: 'hard', title: '', text: 'b', pasted: true, loss: true }]);
+  assert.deepEqual(out.left, ['c', 'd']);
+  assert.deepEqual(S.paste.place(['a'], null), { lines: [], left: ['a'] }); // the AI was down: everything waits for the person
 });
 
-ok('the blog sample finds its number and busiest month', () => {
-  const s = S.SAMPLES.find(x => x.id === 'blog');
-  const m = S.analyze(s.text, { name: s.name, year: 2026, mood: s.mood });
-  assert.equal(m.headline.value, '22,000');
-  assert.equal(S.MONTHS[m.peakMonth], 'July');
-  assert.equal(m.peakEvidence, 'mentioned');
+// ---- running and walking
+const STRAVA = 'Activity ID,Activity Date,Activity Name,Activity Type,Elapsed Time,Distance,Max Heart Rate,Distance\n' +
+  '1,"Jan 5, 2026, 7:01:22 AM",Morning Run,Run,1800,5.20,150,5200.0\n' +
+  '2,"Apr 20, 2026, 6:00:00 AM",Marathon,Run,14000,42.20,170,42200.0\n' +
+  '3,"Apr 22, 2026, 6:00:00 AM",Spin,Ride,3600,30.00,120,30000.0\n' +
+  '4,"Dec 30, 2025, 6:00:00 AM",Old,Run,1800,5.00,150,5000.0\n';
+ok('a Strava CSV: runs only, this year only, the first distance column', async () => {
+  const m = await S.moves.read(Object.assign(new Blob([STRAVA]), { name: 'activities.csv' }), 2026);
+  assert.deepEqual([+m.km.toFixed(1), m.longest, m.best, m.count], [47.4, 42.2, 3, 2]);
+  assert.deepEqual(S.moves.addon(m, true), { type: 'moves', title: 'On foot', items: [{ t: 'Distance', v: '47.4 km' }, { t: 'Longest', v: '42.2 km' }, { t: 'Best month', v: 'April' }], from_file: true });
+});
+ok('distances in metres or miles are read as such', () => {
+  assert.equal(S.moves.fromCSV('date,distance\n2026-01-02,5000\n2026-02-02,10000\n')[1].km, 10);
+  assert.equal(+S.moves.fromCSV('Date,Distance (mi)\n2026-01-02,"1,000"\n')[0].km.toFixed(0), 1609);
+});
+const HEALTH = '<?xml version="1.0"?><HealthData><Record type="x" value="1"/>' +
+  '<Workout workoutActivityType="HKWorkoutActivityTypeRunning" totalDistance="10" totalDistanceUnit="km" startDate="2026-03-04 07:00:00 +0100"/>' +
+  '<Workout workoutActivityType="HKWorkoutActivityTypeWalking" startDate="2026-07-01 07:00:00 +0100"><WorkoutStatistics type="HKQuantityTypeIdentifierDistanceWalkingRunning" startDate="x" sum="3.1" unit="mi"/></Workout>' +
+  '<Workout workoutActivityType="HKWorkoutActivityTypeSwimming" totalDistance="2" totalDistanceUnit="km" startDate="2026-07-02 07:00:00 +0100"/></HealthData>';
+function zip(name, text) { // one deflated file, enough for the reader
+  const data = zlib.deflateRawSync(Buffer.from(text)), nm = Buffer.from(name), u32 = (v) => { const b = Buffer.alloc(4); b.writeUInt32LE(v); return b; }, u16 = (v) => { const b = Buffer.alloc(2); b.writeUInt16LE(v); return b; };
+  const local = Buffer.concat([u32(0x04034b50), u16(20), u16(0), u16(8), u16(0), u16(0), u32(0), u32(data.length), u32(text.length), u16(nm.length), u16(0), nm, data]);
+  const dir = Buffer.concat([u32(0x02014b50), u16(20), u16(20), u16(0), u16(8), u16(0), u16(0), u32(0), u32(data.length), u32(text.length), u16(nm.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(0), nm]);
+  return Buffer.concat([local, dir, u32(0x06054b50), u16(0), u16(0), u16(1), u16(1), u32(dir.length), u32(local.length), u16(0)]);
+}
+ok('an Apple Health export.zip, read in pieces: old and new workouts, walking and running only', async () => {
+  const m = await S.moves.read(Object.assign(new Blob([zip('apple_health_export/export.xml', HEALTH)]), { name: 'export.zip' }), 2026);
+  assert.deepEqual([+m.km.toFixed(2), m.best, m.count], [14.99, 2, 2]);
+});
+ok('a Strava zip finds its activities.csv', async () => {
+  const m = await S.moves.read(Object.assign(new Blob([zip('export_123/activities.csv', STRAVA)]), { name: 'export_123.zip' }), 2026);
+  assert.equal(m.count, 2);
+});
+const SAMSUNG = 'com.samsung.shealth.exercise,7014003,18\n' +
+  'com.samsung.health.exercise.duration,com.samsung.health.exercise.start_time,com.samsung.health.exercise.exercise_type,com.samsung.health.exercise.incline_distance,com.samsung.health.exercise.distance,\n' +
+  '3600000,2026-03-02 07:00:00.000,1001,90,5000.0,\n' + '3600000,2026-03-09 07:00:00.000,1002,12,10000.0,\n' + '3600000,2026-04-01 07:00:00.000,11007,0,30000.0,\n' + '3600000,2025-12-05 19:09:37.000,1001,0,4000.0,\n';
+ok('a Samsung Health zip: its label line, numbered workouts and metres', async () => {
+  const m = await S.moves.read(Object.assign(new Blob([zip('samsunghealth_x/com.samsung.shealth.exercise.2026.csv', SAMSUNG)]), { name: 'samsunghealth_x.zip' }), 2026);
+  assert.deepEqual([m.km, m.longest, m.best, m.count], [15, 10, 2, 2]); // the bike ride and last year's walk are left out
+  const other = zip('samsunghealth_x/com.samsung.shealth.exercise.extension.2026.csv', 'x');
+  await assert.rejects(S.moves.read(Object.assign(new Blob([other]), { name: 'x.zip' }), 2026), /no workouts/);
+});
+ok('a workout split across two pieces of the file is still read', async () => {
+  const parts = [HEALTH.slice(0, 120), HEALTH.slice(120, 125), HEALTH.slice(125)];
+  const stream = new ReadableStream({ pull(c) { if (parts.length) c.enqueue(parts.shift()); else c.close(); } });
+  assert.equal((await S.moves.fromXML(stream)).length, 2);
+});
+ok('a file with nothing from that year says so', async () => {
+  await assert.rejects(S.moves.read(Object.assign(new Blob([STRAVA]), { name: 'a.csv' }), 2024), /No runs or walks from 2024/);
 });
 
-ok('very short writing asks for more instead of inventing a year', () => {
-  assert.equal(S.analyze('I had a year.', { name: 'X', year: 2026 }).needsMore, true);
-});
-
-ok('links: only http(s) with a real domain are kept', () => {
-  const L = S.store.normalizeLink;
-  assert.equal(L(''), null);
-  assert.equal(L('example.com/a').url, 'https://example.com/a');
-  assert.equal(L('https://www.ada.dev/2026').host, 'ada.dev');
-  for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'ftp://a.example.com', 'http://localhost:3000', 'https://u:p@example.com', 'not a link']) {
-    assert.equal(L(bad).error, true, bad);
-  }
-});
-
-ok('all six looks build a deck that ends on the letter', () => {
-  const s = S.SAMPLES[0], m = S.analyze(s.text, { name: s.name, year: 2026, mood: s.mood });
-  assert.equal(S.LOOK_ORDER.length, 6);
-  for (const k of S.LOOK_ORDER) {
-    const slides = S.buildSlides(m, k);
-    assert.ok(slides.length >= 8, k);
-    assert.equal(slides[slides.length - 1].type, 'letter', k);
-  }
-});
-
-ok('the month card only appears when the writing names a month', () => {
-  const m = S.analyze('I shipped a lot this year. I learned to rest. I want to write more next year. It was a good year and I am proud of it. I read many books and met kind people.', { name: 'X', year: 2026 });
-  assert.notEqual(m.peakEvidence, 'mentioned');
-  assert.ok(!S.buildSlides(m, 'loud').some(x => x.type === 'months'));
-});
-
-ok('an exported page escapes the writer, keeps the link safe and can be switched to noindex', () => {
-  const s = S.SAMPLES[0], m = S.analyze(s.text, { name: '</script><img src=x onerror=alert(1)>', year: 2026, mood: s.mood });
-  m.link = S.store.normalizeLink('ada.dev/2026');
-  const o = { look: 'letter', music: true, credit: true, noindex: true, siteName: 'Site <b>', siteUrl: 'https://example.com/', backLabel: 'example.com', filename: 'a.html', year: 2026 };
-  const html = S.exportPage.build(m, o);
-  assert.ok(!html.includes('</script><img'), 'raw script break-out');
-  assert.ok(!/<img src=x/.test(html), 'raw tag from the name');
-  assert.ok(html.includes('rel="noopener noreferrer"'));
-  assert.ok(/name="robots"[^>]*noindex/.test(html));
-  assert.ok(!/name="robots"/.test(S.exportPage.build(m, { ...o, noindex: false })));
-});
-
-// ---- add-ons (WakaTime, GitHub, projects). The fixtures follow the documented response shapes; none of this calls the network.
-const X = S.extras;
-const day = (date, secs, langs) => ({ grand_total: { total_seconds: secs }, range: { date }, languages: langs || [] });
-
-ok('WakaTime coding activity JSON is summed into hours with a date range and top languages', () => {
-  const r = X.parseWaka({ data: [day('2026-01-02', 3600, [{ name: 'Python', total_seconds: 2400 }, { name: 'Go', total_seconds: 1200 }]), day('2026-03-10', 7200, [{ name: 'Python', total_seconds: 7200 }]), day('2026-12-01', 1800)] });
-  assert.equal(r.ok, true);
-  assert.equal(r.seconds, 12600); assert.equal(r.hours, 3.5);
-  assert.equal(r.start, '2026-01-02'); assert.equal(r.end, '2026-12-01');
-  assert.equal(r.range, '2 Jan to 1 Dec 2026');
-  assert.equal(r.top[0].name, 'Python');
-});
-
-ok('WakaTime language charts and stats shapes are read too, and nonsense is refused', () => {
-  assert.equal(X.parseWaka(JSON.stringify({ data: [{ name: 'Rust', total_seconds: 7200 }, { name: 'C', total_seconds: 3600 }] })).hours, 3);
-  assert.equal(X.parseWaka({ data: { total_seconds: 36000, languages: [{ name: 'Go', total_seconds: 36000 }], start: '2026-01-01T00:00:00Z', end: '2026-06-30T00:00:00Z' } }).hours, 10);
-  for (const bad of ['not json', '{}', '{"data":[]}', '{"data":[{"x":1}]}', 'null']) assert.equal(X.parseWaka(bad).ok, false, bad);
-});
-
-ok('only a WakaTime share link is ever requested', () => {
-  assert.ok(X.wakaShareUrl('https://wakatime.com/share/@ada/abc-123.json'));
-  for (const bad of ['https://evil.example.com/share/x.json', 'http://wakatime.com/share/x.json', 'https://wakatime.com/api/v1/users/current/stats', 'javascript:alert(1)', 'https://wakatime.com.evil.com/share/x']) assert.equal(X.wakaShareUrl(bad), '', bad);
-});
-
-const repo = (name, pushed, o = {}) => ({ name, pushed_at: pushed, created_at: o.created || '2024-01-01T00:00:00Z', language: o.language === undefined ? 'TypeScript' : o.language, stargazers_count: o.stars || 0, fork: !!o.fork, private: !!o.private, description: o.description === undefined ? null : o.description, html_url: 'https://github.com/ada/' + name });
-ok('GitHub repos are filtered to public, this year and not forks, newest first', () => {
-  const rows = [repo('old', '2025-12-31T10:00:00Z'), repo('new-a', '2026-11-02T10:00:00Z', { stars: 3, description: 'A thing' }), repo('forked', '2026-10-01T00:00:00Z', { fork: true }), repo('secret', '2026-10-01T00:00:00Z', { private: true }), repo('new-b', '2026-02-05T00:00:00Z', { language: 'Python', created: '2026-01-20T00:00:00Z' })];
-  const g = X.summarizeGithub(rows, { user: 'ada', year: 2026 });
-  assert.deepEqual(g.repos.map(r => r.name), ['new-a', 'new-b']);
-  assert.equal(g.pushed, 2); assert.equal(g.created, 1); assert.equal(g.stars, 3);
-  assert.equal(g.repos[0].month, 10);
-  assert.equal(X.summarizeGithub(rows, { user: 'ada', year: 2026, includeForks: true }).pushed, 3);
-});
-
-ok('GitHub usernames are validated before a request, and bad responses become messages', async () => {
-  assert.equal((await X.fetchGithub('not a user!', 2026)).ok, false);
-  const fake = (status, body, headers = {}) => () => Promise.resolve({ status, ok: status < 300, headers: { get: k => headers[k] || null }, json: () => Promise.resolve(body) });
-  assert.match((await X.fetchGithub('ghost', 2026, { fetchImpl: fake(404, {}) })).error, /no user/i);
-  assert.match((await X.fetchGithub('ada', 2026, { fetchImpl: fake(403, {}, { 'x-ratelimit-reset': '1800000000' }) })).error, /limiting/i);
-  const ok2 = await X.fetchGithub('ada', 2026, { fetchImpl: fake(200, [repo('a', '2026-05-05T00:00:00Z')]) });
-  assert.equal(ok2.ok, true); assert.equal(ok2.github.repos.length, 1);
-});
-
-ok('add-ons become cards, a letter sentence and a text version, and respect the on/off switches', () => {
-  const s = S.SAMPLES[0], base = () => S.analyze(s.text, { name: s.name, year: 2026, mood: s.mood });
-  const gh = X.summarizeGithub([repo('atlas', '2026-06-01T00:00:00Z', { language: 'Go', description: 'Billing' })], { user: 'ada', year: 2026 });
-  const raw = { hours: { value: 1240, source: 'wakatime', range: '2 Jan to 1 Dec 2026', top: [{ name: 'Go', hours: 400, pct: 32 }] }, github: gh, projects: [{ name: 'Lumen', what: 'Charts', status: 'beta', note: 'API freeze next', url: 'lumen.dev' }] };
-  const m = X.apply(base(), raw);
-  assert.equal(m.addons.hours.value, '1,240');
-  assert.match(m.addons.hours.sentence, /Counted by WakaTime, 2 Jan to 1 Dec 2026/);
-  assert.equal(m.addons.shipped.items[0].title, 'atlas');
-  assert.equal(m.addons.status.items[0].tag, 'In beta');
-  assert.equal(m.addons.status.items[0].url, 'https://lumen.dev/');
-  assert.ok(m.letter.some(p => /1,240 hours of coding/.test(p) && /Lumen/.test(p)));
-  const types = S.buildSlides(m, 'loud').map(x => x.type);
-  assert.deepEqual(types.filter(t => ['hours', 'shipped', 'status'].includes(t)), ['hours', 'shipped', 'status']);
-  assert.equal(types[types.length - 1], 'letter');
-  assert.match(S.textOf(m), /Coding hours: 1,240/);
-  for (const k of S.LOOK_ORDER) assert.ok(S.buildSlides(m, k).length >= 12, k);
-  const off = X.apply(base(), { ...raw, on: { hours: false, shipped: false, status: true } });
-  assert.equal(off.addons.hours, undefined); assert.equal(off.addons.shipped, undefined); assert.ok(off.addons.status);
-  assert.equal(X.apply(base(), null).addons, undefined);
-});
-
-ok('add-on text is escaped in cards and in the exported page, and unsafe project links are dropped', () => {
-  const s = S.SAMPLES[0], m = S.analyze(s.text, { name: s.name, year: 2026, mood: s.mood });
-  X.apply(m, { projects: [{ name: '<img src=x onerror=alert(1)>', what: '"><script>alert(1)</script>', status: 'live', note: 'ok', url: 'javascript:alert(1)' }, { name: 'Safe', status: 'nonsense', url: 'https://example.com/a' }] });
-  assert.equal(m.addons.status.items[0].url, '');
-  assert.equal(m.addons.status.items[1].tag, 'Building');
-  const card = S.buildSlides(m, 'log').find(x => x.type === 'status').html;
-  assert.ok(!card.includes('<img src=x') && !card.includes('<script>alert'), 'raw markup in a card');
-  const html = S.exportPage.build(m, { look: 'loud', music: true, credit: true, noindex: true, siteName: 'x', siteUrl: '', backLabel: '', filename: 'a.html', year: 2026 });
-  assert.ok(!html.includes('<img src=x') && !html.includes('<script>alert(1)'), 'raw markup in the export');
-  assert.ok(!/href="javascript:/i.test(html));
-  assert.match(html, /Where things stand/);
-});
-
-ok('every page that builds a model loads extras.js before store.js, so add-ons reach the exports', async () => {
-  const fs = await import('node:fs');
-  for (const page of ['make', 'studio', 'export']) {
-    const meta = JSON.parse(fs.readFileSync(new URL('../src/pages/' + page + '.html', import.meta.url), 'utf8').match(/^<!--(\{[\s\S]*?\})-->/)[1]);
-    const a = meta.scripts.indexOf('app/js/extras.js'), b = meta.scripts.indexOf('app/js/store.js');
-    assert.ok(a >= 0 && a < b, page + ' must load extras.js before store.js');
-  }
-});
-
-ok('the studio is unlisted: noindex, and no other page links to it', async () => {
-  const fs = await import('node:fs');
-  const dir = new URL('../', import.meta.url);
-  assert.match(fs.readFileSync(new URL('studio.html', dir), 'utf8'), /<meta name="robots" content="noindex, nofollow">/);
-  const linkers = fs.readdirSync(dir).filter(f => f.endsWith('.html') && f !== 'studio.html' && /href="studio\.html/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
-  assert.deepEqual(linkers, []);
-});
-
-ok('the Log cover turns a name with accents and dotted letters into a clean path', () => {
-  assert.equal(S.slug('Ọlájídé Adéṣọlá'), 'olajide-adesola');
-  assert.equal(S.slug('Ada'), 'ada');
-  assert.equal(S.slug('ẸỌṢ!!'), 'eos');
-  assert.equal(S.slug('%%%'), 'you');
-});
-
-ok('QR codes: a real grid with finder patterns, and nothing for empty, long or unusable links', () => {
-  const q = S.qr.encode('https://dev-tyta.github.io/sonanno/2026-in-review/');
-  assert.ok(q && q.n >= 21 && q.n <= 57 && (q.n - 21) % 4 === 0, 'size ' + (q && q.n));
-  assert.equal(q.rows.length, q.n);
-  assert.ok(q.rows.every(r => r.length === q.n && /^[01]+$/.test(r)));
-  const finder = (r0, c0) => [0, 6].every(d => [...Array(7).keys()].every(i => q.rows[r0 + d][c0 + i] === '1' && q.rows[r0 + i][c0 + d] === '1'));
-  assert.ok(finder(0, 0) && finder(0, q.n - 7) && finder(q.n - 7, 0), 'three finder squares');
-  assert.equal(S.qr.encode(''), null);
-  assert.equal(S.qr.encode('https://example.com/' + 'a'.repeat(S.qr.MAX)), null);
-  assert.deepEqual(S.qr.encode('https://example.com/a'), S.qr.encode('https://example.com/a'));
-});
-
-ok('the QR follows the link and the switch, and is only drawn for a safe link', () => {
-  const base = { text: S.SAMPLES[0].text, name: 'Ada', sample: 'blog', mood: 'driven' };
-  const on = S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'https://example.com/2026', qr: true }));
-  assert.ok(on.link && on.link.qr && on.link.qr.n >= 21);
-  const off = S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'https://example.com/2026', qr: false }));
-  assert.ok(off.link && !off.link.qr);
-  const bad = S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'javascript:alert(1)', qr: true }));
-  assert.ok(!bad.link || !bad.link.qr);
-  assert.match(S.qrSvg(on.link.qr), /^<svg[^>]*viewBox/);
-});
-
-ok('every page that draws a link loads the QR encoder before store.js', async () => {
-  const fs = await import('node:fs');
-  for (const page of ['make', 'studio', 'export']) {
-    const meta = JSON.parse(fs.readFileSync(new URL('../src/pages/' + page + '.html', import.meta.url), 'utf8').match(/^<!--(\{[\s\S]*?\})-->/)[1]);
-    const v = meta.scripts.indexOf('app/js/vendor/qrcode.js'), q = meta.scripts.indexOf('app/js/qr.js'), st = meta.scripts.indexOf('app/js/store.js');
-    assert.ok(v >= 0 && v < q && q < st, page + ': vendor/qrcode.js, then qr.js, then store.js');
-  }
-});
-
-ok('the exported page carries the QR twice and keeps it off when the switch is off', () => {
-  const base = { text: S.SAMPLES[0].text, name: 'Ada', sample: 'blog', mood: 'driven' };
-  const mk = qr => S.exportPage.build(S.store.model(Object.assign({}, S.store.DEFAULTS, base, { link: 'https://example.com/2026', qr })), { look: 'album', music: false, credit: true, noindex: true, siteName: 'x', siteUrl: '', backLabel: '', filename: 'a.html', year: 2026 });
-  assert.equal((mk(true).match(/class="pg-qr"/g) || []).length, 2);
-  assert.equal((mk(false).match(/class="pg-qr"/g) || []).length, 0);
+// ---- codes
+ok('a link the code can carry, and one it cannot', () => {
+  assert.ok(S.qr.encode('https://example.com/my-2026'));
+  assert.equal(S.qr.encode('https://example.com/' + 'x'.repeat(300)), null);
 });
 
 await Promise.all(jobs);

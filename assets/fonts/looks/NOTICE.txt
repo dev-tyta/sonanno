@@ -1,0 +1,3 @@
+Typefaces bundled with Sonanno, all under the SIL Open Font License 1.1 (https://openfontlicense.org):
+Familjen Grotesk, Literata, Martian Mono, Doto, Shrikhand, Lobster, Shantell Sans, Geist, Geist Mono, Anton, Barlow Condensed, Besley and Bitter.
+Fetched and cut by tools/vendor-look-fonts.py.

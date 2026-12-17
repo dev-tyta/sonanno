@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in | Sonanno</title>
+<meta name="description" content="Sign in with your email. We send you a code; there is no password.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sign in | Sonanno">
+<meta property="og:description" content="Sign in with your email. We send you a code; there is no password.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="sonanno-api" content="">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="assets/fonts/looks/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/css/look-fonts.css">
+<link rel="stylesheet" href="app/css/site.css">
+<script defer src="app/js/review.js"></script>
+<script defer src="app/js/api.js"></script>
+<script defer src="app/js/site.js"></script>
+<script defer src="app/js/pages/signin.js"></script>
+</head>
+<body class="shell pink">
+<header class="top"><a class="brand" href="index.html">Sonanno</a><nav class="who" aria-label="Account"><a class="plain" href="signin.html" data-signin>Sign in</a><a class="plain" href="studio.html" data-studio hidden>Studio</a></nav></header>
+<main class="page" id="top">
+  <h1>Where should the letter go?</h1>
+  <p class="lede">Sign in for your letter, your link and Studio. We email you a six-digit code: there is no password to remember.</p>
+  <p class="note" id="off" hidden>Sign-in is not switched on here yet. Your cards and music still work without it.</p>
+  <form class="form" id="ask">
+    <label class="field">Your email<input type="email" name="email" required autocomplete="email" inputmode="email" maxlength="254"></label>
+    <div class="row"><button class="btn">Send me a code</button></div>
+    <p class="error" role="alert"></p>
+  </form>
+  <form class="form" id="check" hidden>
+    <p id="sent"></p>
+    <label class="field">The six numbers<input name="code" required inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6"></label>
+    <label class="field">Your first name, for the cards and the letter<input name="first" maxlength="40" autocomplete="given-name"></label>
+    <div class="row"><button class="btn">Sign in</button><button class="plain" type="button" id="again">Send a new code</button></div>
+    <p class="error" role="alert"></p>
+  </form>
+  <dialog id="both">
+    <h2>You already have a <span data-year></span> saved</h2>
+    <p>This device has answers too. Which should we keep?</p>
+    <div class="row"><button class="btn" value="here" type="button">The ones on this device</button><button class="btn soft" value="saved" type="button">The saved ones</button></div>
+  </dialog>
+  <p class="note">By signing in you agree that we keep your answers until you delete them. <a href="privacy.html">What we keep and why</a>.</p>
+</main>
+</body>
+</html>

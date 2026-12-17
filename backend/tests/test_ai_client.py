@@ -84,6 +84,22 @@ def test_resend_request_and_errors():
     assert seen["auth"] == "Bearer re_key"
     assert seen["body"]["to"] == ["ada@example.com"] and "123456" in seen["body"]["text"] and seen["body"]["from"].startswith("Sonanno")
     assert "http" not in seen["body"]["text"] and "http" not in seen["body"]["html"]  # no links in a sign-in email
+    assert seen["body"]["subject"] == "123456 is your Sonanno code"
+
+
+def test_the_email_carries_its_own_header_and_the_code_as_text():
+    from datetime import datetime, timezone
+
+    from app.services.email import message
+
+    m = message("482913", 10, datetime(2026, 12, 17, tzinfo=timezone.utc))
+    assert m["attachments"][0]["content_id"] == "sonanno-header" and 'src="cid:sonanno-header"' in m["html"]
+    assert 'alt="Sonanno: your 2026"' in m["html"]
+    assert "".join(__import__("re").findall(r">(\d)</span>", m["html"])) == "482913"  # copyable, in order
+    assert m["text"].startswith("482913 is your Sonanno code.") and "10 minutes" in m["text"]
+    # a year with no picture yet still gets a whole email
+    later = message("482913", 10, datetime(2031, 8, 1, tzinfo=timezone.utc))
+    assert later["attachments"] == [] and "cid:" not in later["html"] and "Sonanno</div>" in later["html"]
 
     bad = ResendSender("k", "a@b.co", transport=httpx.MockTransport(lambda r: httpx.Response(422, text="ada@example.com invalid")))
     with pytest.raises(EmailError) as e:

@@ -14,3 +14,7 @@ __pycache__/
 # node and OS
 node_modules/
 .DS_Store
+
+# the site as built for Cloudflare
+dist/
+.wrangler/

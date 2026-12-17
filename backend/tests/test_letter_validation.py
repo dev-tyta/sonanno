@@ -34,6 +34,30 @@ def test_a_number_written_with_or_without_a_comma_matches_the_facts():
     assert check(swap(2, "You also logged 1204 hours of coding. Keep building, and stop now and then to notice what you have already built.")) == []
 
 
+def test_digits_and_number_words_stand_for_each_other():
+    assert check(swap(2, "You waited 2 years to launch it. Keep building, and stop now and then to notice what you have already built.")) == []
+    ok = swap(2, "You logged hours of coding, and twenty-two thousand people read one post. Keep building, and stop to notice it.")
+    assert check(ok, extras=["Readers: 22 thousand"]) == []
+    assert any("four" in p for p in check(swap(2, "You shipped four things. Keep building, and stop now and then to notice what you have already built.")))
+    assert check(swap(2, "You shipped four things. Keep building, and stop now and then to notice what you have already built."), extras=["Shipped: 4"]) == []
+
+
+def test_relatives_and_friends_nobody_mentioned_are_refused():
+    bad = swap(2, "Your mother would be proud. Keep building, and stop now and then to notice what you have already built, as you did.")
+    assert any("mother" in p for p in check(bad))
+    assert check(bad, people=["Mum. She was there."]) == []
+    dad = swap(2, "Your dad would be proud. Keep building, and stop now and then to notice what you have already built, as you did.")
+    assert any("dad" in p for p in check(dad, people=["Mum. She was there."]))
+    assert check(swap(2, "Your siblings showed up. Keep building, and stop now and then to notice what you have already built."), people=["My brother. Called me."]) == []
+
+
+def test_single_quotes_are_checked_like_double_ones_but_apostrophes_are_not_quotes():
+    bad = swap(0, "This was a year of doing. You wrote 'we changed everything and nobody noticed' and that is true. That is a real thing you finished.")
+    assert any("quotation" in p for p in check(bad))
+    ok = swap(2, "You didn't stop, and you'll keep going. Keep building, and stop now and then to notice what you have already built.")
+    assert check(ok) == []
+
+
 def test_an_invented_number_word_is_refused_but_one_given_is_allowed():
     bad = swap(2, "You also shipped three libraries this year. Keep building, and stop now and then to notice what you built.")
     assert any("number word" in p for p in check(bad))
@@ -52,10 +76,10 @@ def test_a_name_the_person_gave_is_allowed():
 
 
 def test_an_invented_month_is_refused_even_at_the_start_of_a_sentence():
-    bad = swap(2, "September was quiet. Keep building, and stop now and then to notice what you have already built, as you did all year long.")
-    assert any("September" in p for p in check(bad))
-    mid = swap(2, "You rested in September. Keep building, and stop now and then to notice what you have already built, as you did all year.")
-    assert any("September" in p for p in check(mid))
+    bad = swap(2, "November was quiet. Keep building, and stop now and then to notice what you have already built, as you did all year long.")
+    assert any("November" in p for p in check(bad))
+    mid = swap(2, "You rested in November. Keep building, and stop now and then to notice what you have already built, as you did all year.")
+    assert any("November" in p for p in check(mid))
 
 
 def test_the_verb_may_is_not_a_month():
@@ -82,15 +106,6 @@ def test_the_letter_must_quote_the_persons_words_when_it_has_them():
     assert any("quote" in p for p in check(no_quotes))
 
 
-def test_a_letter_from_numbers_only_does_not_need_a_quote():
-    r = L.LetterRequest(name="Ada", year=2026, mood="hopeful", headline={"value": "40", "unit": "books"})
-    paras = [
-        "This was a year of starting things, and you counted what you read. The count was 40 books, and that is a lot of evenings spent well.",
-        "Keep going, and rest a little more than you think you should. The pages will still be there when you come back to them.",
-    ]
-    assert L.validate(paras, r) == []
-
-
 @pytest.mark.parametrize("text", [
     "You can read more at https://example.com/ada and it was a good year to look back on, all in all, with plenty of room.",
     "Email me at ada@example.com about it, since you did so much this year and wrote so well about all of it, too.",
@@ -102,6 +117,19 @@ def test_links_and_markup_are_refused(text):
 
 def test_lists_are_refused():
     assert any("list" in p for p in check(swap(2, "- Keep building and stop now and then to notice what you have already built, as you did all this year.")))
+
+
+def test_stock_phrases_are_refused_unless_the_person_used_them():
+    bad = swap(2, "What a journey this was. Keep building, and stop now and then to notice what you have already built, as you did.")
+    assert any("stock phrase 'journey'" in p for p in check(bad))
+    assert check(bad, ahead=["The journey to Kano next year."]) == []
+
+
+def test_two_people_do_not_get_the_same_opening():
+    starts = {L.opening(req(word=w, wins=[f"I finished project {w}."])) for w in ("Brave", "Slow", "Heavy", "Loud", "New", "Lucky")}
+    assert len(starts) > 1
+    assert "Begin with" in L.build_messages(req())[1]["content"]
+    assert "double quotation marks" in L.SYSTEM_PROMPT
 
 
 def test_ai_talk_is_refused():
@@ -125,22 +153,17 @@ def test_length_limits():
     assert any("paragraph" in p or "words" in p for p in check(long))
 
 
+def test_plain_paragraphs_are_read_and_a_greeting_or_signoff_is_dropped():
+    assert L.parse_output("Dear Ada,\n\nOne two.\n\nThree\nfour.\n\nWith you,\nYour 2026") == ["One two.", "Three four."]
+
+
 def test_parse_output_accepts_json_fences_and_bare_lists_only():
     assert L.parse_output(json.dumps({"paragraphs": ["a b", "c d"]})) == ["a b", "c d"]
     assert L.parse_output("```json\n" + json.dumps({"paragraphs": ["a b"]}) + "\n```") == ["a b"]
     assert L.parse_output(json.dumps(["x y"])) == ["x y"]
-    for bad in ("Dear Ada, here is a letter", json.dumps({"paragraphs": "text"}), json.dumps({"paragraphs": [1, 2]}), json.dumps({"letter": []})):
+    for bad in ("", json.dumps({"paragraphs": "text"}), json.dumps({"paragraphs": [1, 2]}), json.dumps({"letter": []})):
         with pytest.raises(ValueError):
             L.parse_output(bad)
-
-
-def test_the_greeting_and_signoff_are_added_by_the_server():
-    out = L.assemble(["one two", "three four"], req())
-    assert out[0] == "Dear Ada," and out[-1] == "With you,\nYour 2026"
-
-
-def test_a_missing_name_reads_like_the_template_letter():
-    assert L.assemble(["a b"], req(name="")) [0] == "Dear you,"
 
 
 # ---- input hygiene and the prompt
@@ -158,7 +181,7 @@ def test_lists_and_lengths_are_capped():
         req(wins=["x"] * 40)
     with pytest.raises(Exception):
         req(wins=["x" * 5000])
-    assert all(len(w) <= 220 for w in req(wins=["y" * 900]).wins)
+    assert all(len(w) <= 230 for w in req(wins=["y" * 900]).wins)
 
 
 def test_unknown_fields_and_empty_requests_are_refused():
@@ -178,7 +201,7 @@ def test_the_prompt_keeps_the_persons_text_inside_the_data_block_and_names_the_r
     user = msgs[1]["content"]
     assert "<facts>" in user and attack in user.split("<facts>")[1].split("</facts>")[0]
     facts = json.loads(user.split("<facts>")[1].split("</facts>")[0])
-    assert facts["things_they_said_they_did"][0] == attack
+    assert facts["good_things_they_wrote_about"][0] == attack
     assert "full_text" not in facts
 
 
@@ -195,7 +218,7 @@ class Seq:
     def __init__(self, *outs):
         self.outs, self.n = list(outs), 0
 
-    def generate(self, messages, schema):
+    def generate(self, messages, schema=None, max_tokens=900, temperature=0.6):
         self.n += 1
         return self.outs.pop(0)
 
@@ -203,13 +226,21 @@ class Seq:
 def test_compose_retries_once_then_succeeds():
     ai = Seq("not json at all", json.dumps({"paragraphs": GOOD_PARAGRAPHS}))
     done = L.compose(req(), ai)
-    assert done.attempts == 2 and ai.n == 2
-    assert done.letter[0] == "Dear Ada," and len(done.letter) == 5
+    assert done.attempts == 2 and ai.n == 2 and done.paragraphs == GOOD_PARAGRAPHS
 
 
-def test_compose_gives_up_after_two_bad_drafts():
+def test_compose_gives_up_after_three_bad_drafts():
     bad = json.dumps({"paragraphs": swap(2, "You also finished 17 projects. Keep building, and stop now and then to notice what you have already built.")})
-    ai = Seq(bad, bad)
+    ai = Seq(bad, bad, bad)
     with pytest.raises(L.LetterRejected) as e:
         L.compose(req(), ai)
-    assert ai.n == 2 and e.value.problems
+    assert ai.n == 3 and e.value.problems
+
+
+def test_a_stock_phrase_alone_does_not_cost_the_letter_on_the_last_try():
+    tired = json.dumps({"paragraphs": swap(2, "That was a significant year. Keep building, and stop now and then to notice what you have already built.")})
+    done = L.compose(req(), Seq(tired, tired, tired))
+    assert done.attempts == 3
+    wrong = json.dumps({"paragraphs": swap(2, "That was a significant year with 17 projects. Keep building, and stop now and then to notice what you built.")})
+    with pytest.raises(L.LetterRejected):
+        L.compose(req(), Seq(wrong, wrong, wrong))

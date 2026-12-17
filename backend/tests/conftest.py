@@ -7,6 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
+
+# tests never read a local backend/.env, which can hold real keys
+Settings.model_config["env_file"] = None
 from app.main import create_app
 from app.services.email import EmailError
 
@@ -35,7 +38,7 @@ class FakeAI:
         self.outputs = list(outputs)
         self.calls: list[tuple[list[dict], dict]] = []
 
-    def generate(self, messages, schema):
+    def generate(self, messages, schema=None, max_tokens=900, temperature=0.6):
         self.calls.append((messages, schema))
         out = self.outputs.pop(0) if len(self.outputs) > 1 else self.outputs[0]
         if isinstance(out, Exception):
@@ -68,28 +71,54 @@ class Env:
     def auth(self, token: str) -> dict:
         return {"Authorization": f"Bearer {token}"}
 
+    def save(self, token, content=None, revision=0, year=2026, name="Ada"):
+        return self.client.put(f"/v1/reviews/{year}", json={"revision": revision, "name": name, "content": content or CONTENT}, headers=self.auth(token))
+
+
+def line(kind, title="", text="", **more):
+    return {"kind": kind, "title": title, "text": text, **more}
+
+
+CONTENT = {
+    "word": "Stubborn",
+    "months": [4, 5, 5, 6, 6, 7, 9, 5, 2, 7, 8, 8],
+    "lines": [
+        line("done", "A rewrite", "In February I finally got the team to agree to a rewrite plan, and in March I shipped the first module."),
+        line("done", "", "In October I came back slowly, and I launched the open source library I had been putting off for two years."),
+        line("best", "A post took off", "One of my posts reached 22,000 readers in a week"),
+        line("hard", "Tired", "I was tired for most of the autumn and said no to a lot of things."),
+        line("who", "My brother", "Called me every Sunday."),
+        line("learned", "", "Small steps counted more than big plans."),
+        line("next", "Rest", "Next year I want to write less and publish more."),
+    ],
+    "addons": [{"type": "hours", "title": "Coding hours", "items": [{"t": "1,204 hours", "v": ""}]}],
+    "look": "merge",
+}
+
 
 GOOD_FACTS = {
     "name": "Ada",
     "year": 2026,
     "mood": "driven",
-    "words": 214,
-    "peak_month": "July",
-    "headline": {"value": "22,000", "unit": "readers", "sentence": "one of them reached 22,000 readers in a week"},
+    "word": "Stubborn",
+    "best_month": "July",
+    "lowest_month": "September",
     "wins": [
         "In February I finally got the team to agree to a rewrite plan, and in March I shipped the first module.",
         "In October I came back slowly, and I launched the open source library I had been putting off for two years.",
+        "One of my posts reached 22,000 readers in a week",
     ],
     "hard": ["I was tired for most of the autumn and said no to a lot of things."],
+    "people": ["My brother. Called me every Sunday."],
     "lessons": ["Small steps counted more than big plans."],
     "ahead": ["Next year I want to write less and publish more."],
-    "extras": ["You logged 1,204 hours of coding."],
+    "extras": ["Coding hours: 1,204 hours"],
 }
 
 GOOD_PARAGRAPHS = [
     "This was a year of doing, and you kept a record of it. You wrote “In February I finally got the team to agree to a rewrite plan, "
     "and in March I shipped the first module.” That is a real thing you finished.",
-    "July was your loudest month. You wrote more about it than any other, and one of your posts reached 22,000 readers in a week. "
+    "July was your best month. Nothing else came close, and one of your posts reached 22,000 readers in a week. "
     "Later you said “I came back slowly, and I launched the open source library I had been putting off for two years.”",
     "You also logged 1,204 hours of coding. Keep building, and stop now and then to notice what you have already built.",
 ]

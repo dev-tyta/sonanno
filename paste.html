@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paste your review | Sonanno</title>
+<meta name="description" content="Already wrote about your year? Paste it and we sort it into cards. Your words stay your words.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paste your review | Sonanno">
+<meta property="og:description" content="Already wrote about your year? Paste it and we sort it into cards. Your words stay your words.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="sonanno-api" content="">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="assets/fonts/looks/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app/css/look-fonts.css">
+<link rel="stylesheet" href="app/css/site.css">
+<script defer src="app/js/review.js"></script>
+<script defer src="app/js/api.js"></script>
+<script defer src="app/js/paste.js"></script>
+<script defer src="app/js/site.js"></script>
+<script defer src="app/js/pages/paste.js"></script>
+</head>
+<body class="shell sky">
+<header class="top"><a class="brand" href="index.html">Sonanno</a><nav class="who" aria-label="Account"><a class="plain" href="signin.html" data-signin>Sign in</a><a class="plain" href="studio.html" data-studio hidden>Studio</a></nav></header>
+<main class="page" id="top">
+  <h1>Paste your review</h1>
+  <div class="box warm">
+    <p><b>How this works.</b> Your writing goes to our server once, where an AI sorts each sentence: something you finished, the best part, a hard part, a person, a lesson, a hope. It never rewrites a word. We keep only the lines you keep, and the rest is gone once it is sorted.</p>
+  </div>
+  <form class="form" id="paste" style="max-width:none">
+    <label class="field">Your writing, up to 20,000 letters<textarea class="big-text" name="text" maxlength="20000" spellcheck="true"></textarea></label>
+    <p class="note" id="count"></p>
+    <div class="row"><button class="btn">Sort it</button><button class="plain" type="button" id="old" hidden>Use the writing you saved here before</button></div>
+    <p class="error" role="alert"></p>
+  </form>
+</main>
+</body>
+</html>

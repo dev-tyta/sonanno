@@ -1,0 +1,10 @@
+// The site on Cloudflare: static files only. Build first: `SONANNO_API=https://api.your-domain node tools/build.mjs`, then `npx wrangler deploy`.
+// The Python server is not here: it runs on Railway (backend/README.md).
+{
+  "name": "sonanno",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

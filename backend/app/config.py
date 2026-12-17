@@ -27,6 +27,9 @@ class Settings(BaseSettings):
 
     # CORS: the exact origins of the site, comma separated, e.g. https://sonanno.pages.dev
     allowed_origins: str = ""
+    # the full address of the site, e.g. https://sonanno.com, and the address people open links at (this server's)
+    site_url: str = "http://localhost:8000"
+    public_url: str = "http://localhost:8001"
 
     # email
     email_backend: Literal["console", "resend"] = "console"
@@ -39,6 +42,7 @@ class Settings(BaseSettings):
     otp_resend_seconds: int = 60
     otp_per_email_per_hour: int = 5
     otp_per_ip_per_hour: int = 20
+    otp_per_ip_per_day: int = 60  # so one address cannot use up the day for everyone
     otp_global_per_day: int = 500
 
     # sessions
@@ -47,10 +51,10 @@ class Settings(BaseSettings):
     session_delivery: Literal["token", "cookie"] = "token"
     cookie_domain: str = ""
 
-    # behind Railway's proxy, the client address is the last entry of X-Forwarded-For
+    # behind a proxy that sets the visitor's address itself: Fly.io (Fly-Client-IP) or Railway (X-Real-IP)
     trust_proxy: bool = False
 
-    # AI letter (Cloudflare Workers AI over its REST API)
+    # AI letter and sorting (Cloudflare Workers AI over its REST API)
     ai_enabled: bool = False
     cf_account_id: str = ""
     cf_api_token: str = ""  # a token with "Workers AI: Read" only
@@ -58,9 +62,19 @@ class Settings(BaseSettings):
     cf_api_base: str = "https://api.cloudflare.com/client/v4"  # or an AI Gateway address
     ai_timeout_seconds: float = 30.0
     ai_daily_per_user: int = 5
+    ai_daily_sorts: int = 3
     ai_daily_global: int = 500
 
+    # reading someone's year once from GitHub or WakaTime; each is offered only when both its keys are set
+    github_client_id: str = ""
+    github_client_secret: str = ""
+    wakatime_client_id: str = ""
+    wakatime_client_secret: str = ""
+
     max_body_bytes: int = 65_536
+
+    # the built site (dist/): when set, this server also serves it, on the same address as the API (Fly.io)
+    static_dir: str = ""
 
     @property
     def origins(self) -> list[str]:
@@ -76,6 +90,10 @@ class Settings(BaseSettings):
         return url
 
     @property
+    def services(self) -> list[str]:
+        return [s for s in ("github", "wakatime") if getattr(self, s + "_client_id") and getattr(self, s + "_client_secret")]
+
+    @property
     def cookie_mode(self) -> bool:
         return self.session_delivery == "cookie"
 
@@ -83,6 +101,7 @@ class Settings(BaseSettings):
     def _check(self) -> "Settings":
         if self.otp_max_attempts < 1 or self.session_days < 1 or self.otp_ttl_minutes < 1:
             raise ValueError("otp_max_attempts, session_days and otp_ttl_minutes must be at least 1")
+        self.site_url, self.public_url = self.site_url.rstrip("/"), self.public_url.rstrip("/")
         if self.email_backend == "resend" and not (self.resend_api_key and self.email_from):
             raise ValueError("EMAIL_BACKEND=resend needs RESEND_API_KEY and EMAIL_FROM")
         if self.ai_enabled and not (self.cf_account_id and self.cf_api_token):
@@ -98,6 +117,8 @@ class Settings(BaseSettings):
             for o in self.origins:
                 if o == "*" or not o.startswith("https://"):
                     raise ValueError("ALLOWED_ORIGINS must be exact https:// origins in prod")
+            if not (self.site_url.startswith("https://") and self.public_url.startswith("https://")):
+                raise ValueError("SITE_URL and PUBLIC_URL must be https:// in prod")
             if self.ai_enabled and not self.cf_api_base.startswith("https://"):
                 raise ValueError("CF_API_BASE must be https:// in prod")
             if self.cookie_mode and not self.origins:
