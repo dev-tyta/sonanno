@@ -2,7 +2,7 @@
 
 Source: https://github.com/dev-tyta/sonanno
 
-Share your year. Seven quick questions (three are taps) become cards in one of six looks, with music made from how each month felt. Sign in for Studio: fix lines, add pictures, books, places, GitHub projects, coding hours or your running, pick made music or your own song, get a letter your year writes to you, and share it as a video, a picture, a link or a page for your own website.
+Share your year. Seven quick questions (three are taps) become cards in one of eight looks, with music made from how each month felt. Sign in for Studio: fix lines, add pictures, books, places, GitHub projects, coding hours or your running, pick made music or your own song, get a letter your year writes to you, and share it as a video, a picture, a link or a page for your own website.
 
 The questions, the cards and the music run on the person's device and work with no server. Sign-in, Studio, the AI and links need the Python server in `backend/`.
 
@@ -24,7 +24,7 @@ The questions, the cards and the music run on the person's device and work with 
 ```bash
 node tools/build.mjs            # writes the pages, dist/ for Cloudflare, and the server's shared-link page
 node tools/test.mjs             # pasting, running files, links
-node tools/test-cards.mjs       # the review object and all six looks
+node tools/test-cards.mjs       # the review object and all eight looks
 python3 -m http.server 8765     # then open http://127.0.0.1:8765
 ```
 

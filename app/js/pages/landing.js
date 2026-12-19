@@ -29,7 +29,7 @@
   }
   draw(months, 11);
 
-  /* ---- six looks */
+  /* ---- the looks */
   const spread = $('spread'), tabs = $('looks');
   tabs.innerHTML = C.LOOKS.map((l) => `<button class="chip" type="button" data-look="${l.id}">${l.name}</button>`).join('');
   let now = '';
