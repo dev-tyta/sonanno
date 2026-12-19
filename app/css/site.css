@@ -177,6 +177,9 @@ button,input,textarea,select{font:inherit;color:inherit}
 .spin{transform-origin:200px 200px;animation:spin 60s linear infinite;animation-play-state:paused}
 .playing .spin{animation-play-state:running}
 @keyframes spin{to{transform:rotate(360deg)}}
+.twinkle{animation:twinkle 1.6s ease-in-out infinite alternate;animation-play-state:paused}
+.playing .twinkle{animation-play-state:running}
+@keyframes twinkle{to{opacity:.3}}
 @media (max-width:899px){#change:not(.open){display:none}}
 @media (min-width:900px){
   .play{align-items:center;gap:72px;background:var(--k);padding:24px var(--side)}

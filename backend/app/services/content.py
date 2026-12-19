@@ -11,7 +11,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_valida
 from .letter import MONTHS, LetterRequest, Mood
 
 QUIET = "Rather not say"
-LOOKS = Literal["record", "receipt", "postcards", "merge", "poster", "garden"]
+LOOKS = Literal["record", "receipt", "postcards", "merge", "poster", "garden", "christmas", "newyear"]
 
 
 def plain(v):

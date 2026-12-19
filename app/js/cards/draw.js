@@ -99,7 +99,7 @@
   const find = (id) => LOOKS.find((l) => l.id === id) || LOOKS[0];
   const tone = (id, card) => { const t = find(id).tone; return t[card.type] || (card.type === 'qr' ? t.end : card.type === 'photo' ? t.cover : null) || t.next; };
 
-  /* a picture someone added, framed the look's own way. o: {font, weight, frame} */
+  /* a picture someone added, framed the look's own way. o: {font, weight, frame, small: the face for small print, when `font` is only for big words} */
   function photo(L, c, H, fg) {
     const o = L.photo, id = uid(), at = (t, size, more) => ({ t, font: o.font, size, lh: 1, weight: o.weight, ls: -0.02, fill: fg, ...more });
     const img = (x, y, w, h, more = '') => `<image href="${esc(c.src)}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"${more}></image>`;
@@ -109,6 +109,7 @@
     }
     const t = block(24, 52, 342, 150, [at(c.title, 54)]), top = t.bottom + 28, room = H - 100 - top, w = Math.min(342, room * 0.82), x = (390 - w) / 2, h = Math.min(room, w * 1.2);
     const clip = (shape) => `<defs><clipPath id="${id}">${shape}</clipPath>${o.frame === 'print' ? `<filter id="${id}f"><feColorMatrix type="saturate" values="0"></feColorMatrix><feComponentTransfer><feFuncR type="linear" slope="1.35" intercept="-.12"></feFuncR><feFuncG type="linear" slope="1.35" intercept="-.12"></feFuncG><feFuncB type="linear" slope="1.35" intercept="-.12"></feFuncB></feComponentTransfer></filter>` : ''}</defs>`;
+    if (o.frame === 'bauble') { const r = Math.max(60, Math.min(150, (room - 34) / 2)), cy = top + 34 + r; return `<path d="M195 ${f1(top - 6)}V${f1(top + 18)}" stroke="${fg}" stroke-width="2"></path><rect x="171" y="${f1(top + 14)}" width="48" height="20" rx="3" fill="#F4B740"></rect>` + clip(`<circle cx="195" cy="${f1(cy)}" r="${f1(r)}"></circle>`) + img(195 - r, cy - r, 2 * r, 2 * r) + `<circle cx="195" cy="${f1(cy)}" r="${f1(r)}" fill="none" stroke="#F4B740" stroke-width="6"></circle>` + t.svg; }
     if (o.frame === 'arch') return clip(`<path d="M${f1(x)} ${f1(top + h)}V${f1(top + w / 2)}A${f1(w / 2)} ${f1(w / 2)} 0 0 1 ${f1(x + w)} ${f1(top + w / 2)}V${f1(top + h)}Z"></path>`) + img(x, top, w, h) + t.svg;
     if (o.frame === 'postcard') return `<g transform="rotate(-2.5 195 ${f1(top + h / 2)})"><rect x="${f1(x - 12)}" y="${f1(top - 12)}" width="${f1(w + 24)}" height="${f1(h + 24)}" fill="#FFFEFA"></rect>${clip(`<rect x="${f1(x)}" y="${f1(top)}" width="${f1(w)}" height="${f1(h)}"></rect>`)}${img(x, top, w, h)}</g>` + t.svg;
     if (o.frame === 'file') return `<rect x="${f1(x)}" y="${f1(top)}" width="${f1(w)}" height="30" fill="${fg}" opacity=".12"></rect>` + label(x + 12, top + 20, '+ photo.jpg', { font: o.mono, size: 13, weight: 500, fill: fg }) + clip(`<rect x="${f1(x)}" y="${f1(top + 30)}" width="${f1(w)}" height="${f1(h - 30)}"></rect>`) + img(x, top + 30, w, h - 30) + `<rect x="${f1(x)}" y="${f1(top)}" width="4" height="${f1(h)}" fill="#3FB950"></rect>` + t.svg;
@@ -121,13 +122,13 @@
     const t = block(24, 52, 342, 200, [{ t: c.title, font: L.photo.font, size: 64, lh: 0.95, weight: L.photo.weight, ls: -0.03, fill: fg }]), side = Math.min(260, H - t.bottom - 190), cell = side / (code.n + 8), x = (390 - side) / 2, y = t.bottom + 40;
     let dots = '';
     code.rows.forEach((row, j) => { for (let i = 0; i < code.n; i++) if (row[i]) dots += `M${f1(x + (i + 4) * cell)} ${f1(y + (j + 4) * cell)}h${f1(cell + 0.1)}v${f1(cell + 0.1)}h-${f1(cell + 0.1)}z`; });
-    return t.svg + `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(side)}" height="${f1(side)}" rx="12" fill="#FFFFFF"></rect><path d="${dots}" fill="#111111"></path>` + label(195, y + side + 40, c.host, { font: L.photo.font, size: 22, w: 320, weight: L.photo.weight, fill: fg, anchor: 'middle' });
+    return t.svg + `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(side)}" height="${f1(side)}" rx="12" fill="#FFFFFF"></rect><path d="${dots}" fill="#111111"></path>` + label(195, y + side + 40, c.host, { font: L.photo.small || L.photo.font, size: 22, w: 320, weight: L.photo.weight, fill: fg, anchor: 'middle' });
   }
 
   function render(id, r, card, height) {
     const L = find(id), H = Math.max(640, Math.min(844, Math.round(height || 844))), [bg, fg] = tone(id, card);
     let inner = card.type === 'photo' ? photo(L, card, H, fg) : card.type === 'qr' ? qr(L, card, H, bg, fg) : (L.draw[card.type] || L.draw.next)(card, facts(r), H, H - 844);
-    if (card.credit) inner += `<rect y="${H - 34}" width="390" height="34" fill="${bg}" opacity=".82"></rect>` + label(195, H - 13, card.credit, { font: L.photo.font === 'Anton' ? 'Barlow Condensed' : L.photo.font, size: 11, w: 360, weight: 500, fill: fg, anchor: 'middle' });
+    if (card.credit) inner += `<rect y="${H - 34}" width="390" height="34" fill="${bg}" opacity=".82"></rect>` + label(195, H - 13, card.credit, { font: L.photo.small || (L.photo.font === 'Anton' ? 'Barlow Condensed' : L.photo.font), size: 11, w: 360, weight: 500, fill: fg, anchor: 'middle' });
     return `<svg class="card" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 ${H}" role="img" aria-label="${esc(words(r, card))}" style="background: ${bg}; color: ${fg}"><rect width="390" height="${H}" fill="${bg}"></rect>${inner}</svg>`;
   }
   /* sizes depend on the real letters, so a look is drawn only once its faces are here */

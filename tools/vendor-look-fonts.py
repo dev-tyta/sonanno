@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the typefaces of the six looks into assets/fonts/looks/ and writes app/css/look-fonts.css.
+"""Cuts the typefaces of the looks into assets/fonts/looks/ and writes app/css/look-fonts.css.
 
 Each face stays in ONE file. Split files break names such as Ṣẹ́gun: a browser can only build Ṣ from S and the
 dot-below mark when both are in the same file. All faces are under the SIL Open Font License 1.1.

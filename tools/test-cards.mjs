@@ -1,4 +1,4 @@
-// Checks for the review object and the six looks. Run: node tools/test-cards.mjs
+// Checks for the review object and the eight looks. Run: node tools/test-cards.mjs
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
@@ -77,7 +77,7 @@ ok('saving survives blocked and damaged storage', () => {
 require('../app/js/qr.js');
 require('../app/js/tracks.js');
 require('../app/js/cards/draw.js');
-for (const f of ['record', 'receipt', 'postcards', 'merge', 'poster', 'garden']) require('../app/js/cards/' + f + '.js');
+for (const f of ['record', 'receipt', 'postcards', 'merge', 'poster', 'garden', 'christmas', 'newyear']) require('../app/js/cards/' + f + '.js');
 const C = S.cards, long = 'I kept going even when every single thing in me wanted to stop, rest, hide, give it all away and start again somewhere quiet and warm, near the sea, with you.'.padEnd(160, '!');
 const NAME = 'Ṣẹ́gun Ọláṣùbọ̀mí';
 const REVIEWS = {
@@ -89,7 +89,7 @@ const REVIEWS = {
   extras: { ...R.SAMPLE, full_url: 'https://example.com/my-2026-in-review', photos: { a1: 'data:image/jpeg;base64,/9j/', b2: 'x"><script>' }, letter: { paragraphs: ['You wrote “I could not stop smiling for a week.” and meant it.'], keep: [0], old: false }, lines: R.SAMPLE.lines.map((l, i) => (i < 2 ? { ...l, photo: ['a1', 'b2'][i] } : l)) },
   sparse: { ...R.SAMPLE, name: '', word: '', months: null, addons: [], lines: R.SAMPLE.lines.map((l) => ({ kind: l.kind, title: l.title, text: '' })) }
 };
-ok('six looks', () => assert.deepEqual(C.LOOKS.map((l) => l.id), ['record', 'receipt', 'postcards', 'merge', 'poster', 'garden']));
+ok('eight looks', () => assert.deepEqual(C.LOOKS.map((l) => l.id), ['record', 'receipt', 'postcards', 'merge', 'poster', 'garden', 'christmas', 'newyear']));
 for (const { id } of C.LOOKS) for (const [name, r] of Object.entries(REVIEWS)) ok(`${id}: ${name} draws cleanly at every height`, () => {
   for (const H of [640, 700, 844]) for (const card of R.toCards(r)) {
     const svg = C.render(id, r, card, H), at = `${id} ${card.type} ${H}`;
